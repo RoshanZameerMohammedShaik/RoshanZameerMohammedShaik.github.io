@@ -257,3 +257,8 @@ h1,h2,h3,.hero-nameplate h1,.welcome-title,.impact-panel .vuln-total strong,.pub
 .experience-toolbar .small{min-height:35px;padding:7px 12px;white-space:nowrap;color:var(--mint)}
 .experience-toolbar .small:hover{border-color:var(--mint);color:var(--ink)}
 @media(max-width:450px){.experience-toolbar{gap:8px}.experience-toolbar .small{font-size:12px}}
+
+/* Individual text blocks are constructed inside their parent component. */
+.build-running .text-construction.unbuilt.constructing{visibility:visible;animation:text-build-reveal .66s steps(28,end) both!important}
+@keyframes text-build-reveal{0%{clip-path:inset(0 100% 0 0);opacity:0}10%{opacity:1}100%{clip-path:inset(0 0 0 0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.build-running .text-construction{animation:none!important}}
