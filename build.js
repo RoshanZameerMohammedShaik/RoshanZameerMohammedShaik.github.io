@@ -7,23 +7,35 @@ const selector=[".hero .eyebrow",".hero h1",".hero-role",".hero .intro",".hero .
 const targets=Array.from(document.querySelectorAll(selector)).filter(el=>!el.closest(".hero-visual svg"));
 let total=targets.length,done=0,queue=[],active=false,off=motionOff,observer,started=false,lastActive=0;
 // Slow the construction so each agent and reveal can be followed.
-const BUILD_PACE=4;
+const BUILD_PACE=5.2;
 const timers=new Set();
 function later(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},Math.round(ms*BUILD_PACE));timers.add(t);return t;}
 function place(agent,x,y,ms=0){agent.cursor.style.transitionDuration=Math.round(ms*BUILD_PACE)+"ms";agent.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)";agent.position=[x,y]}
 function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");done++;count.textContent=done+" / "+total}
 function visible(el){const r=el.getBoundingClientRect();return r.bottom>65&&r.top<innerHeight-8&&r.width>0&&r.height>0}
 function build(agent,el){if(off||el.dataset.built==="1"){agent.busy=false;return}const r=el.getBoundingClientRect();if(!visible(el)){finish(el);agent.busy=false;return}
-agent.busy=true;active=true;lastActive=performance.now();hud.hidden=false;label.textContent="Constructing "+(el.tagName.match(/^H\d$/)?"heading":el.classList.contains("card")?"security module":el.classList.contains("role")?"career record":"interface");
+agent.busy=true;active=true;lastActive=performance.now();hud.hidden=false;
+const kind=el.matches("h1,h2,h3")?"typography":el.matches(".hero-visual")?"architecture":el.matches("p,.intro,.muted")?"copy":el.matches("a,button")?"control":el.matches(".role")?"career record":"component";
 const x=Math.max(5,Math.min(innerWidth-50,r.left+5)),y=Math.max(75,Math.min(innerHeight-20,r.top+4)),right=Math.max(x+3,Math.min(innerWidth-5,r.right-4)),bottom=Math.max(y+3,Math.min(innerHeight-10,r.bottom-4));
-agent.cursor.style.opacity="1";place(agent,x,y,100+agent.i*10);
+agent.cursor.style.opacity="1";
+const cursorTag=agent.cursor.querySelector("span");
 const frame=document.createElement("div");frame.className="builder-frame";frame.style.setProperty("--agent-color",agent.color);frame.style.left=r.left+"px";frame.style.top=r.top+"px";frame.style.width=r.width+"px";frame.style.height=r.height+"px";
-const tag=document.createElement("span");tag.className="frame-tag";tag.textContent=agent.name+" · "+el.tagName.toLowerCase()+"  "+Math.round(r.width)+" × "+Math.round(r.height);frame.append(tag);
-for(let i=0;i<4;i++){const corner=document.createElement("i");corner.className="corner c"+i;frame.append(corner)}container.append(frame);
-later(()=>{if(off||!active){frame.remove();return}frame.classList.add("draw");el.style.setProperty("--build-color",agent.color);el.classList.add("constructing");place(agent,right,y,100);},110);
-later(()=>{if(!off)place(agent,right,bottom,90)},215);
-later(()=>{if(!off)place(agent,x,bottom,95)},305);
-later(()=>{finish(el);frame.classList.add("complete");agent.busy=false;place(agent,Math.max(6,Math.min(innerWidth-90,x+70)),Math.max(80,y-22),90);pump();later(()=>frame.remove(),140)},410);
+const tag=document.createElement("span");tag.className="frame-tag";frame.append(tag);
+const stage=document.createElement("div");stage.className="frame-stage";
+const scaffold=document.createElement("div");scaffold.className="frame-scaffold";
+const rows=Math.max(1,Math.min(7,Math.round(r.height/26)));
+for(let i=0;i<rows;i++){const line=document.createElement("b");line.style.width=(i===rows-1?58:96-(i%3)*13)+"%";line.style.setProperty("--row-delay",i*65+"ms");scaffold.append(line)}
+frame.append(scaffold,stage);
+for(let i=0;i<4;i++){const corner=document.createElement("i");corner.className="corner c"+i;frame.append(corner)}
+container.append(frame);
+const phase=(name)=>{tag.textContent=agent.name+" / "+kind+" · "+Math.round(r.width)+"×"+Math.round(r.height);stage.textContent=name;cursorTag.textContent=agent.name+" · "+name;label.textContent=name+" "+kind;};
+const start=agent.i*20;
+phase("LOCATE");place(agent,x,y,100+agent.i*6);
+later(()=>{if(off||!active){frame.remove();return}frame.classList.add("draw");phase("LAYOUT");place(agent,right,y,105);},110+start);
+later(()=>{if(off)return;frame.classList.add("scaffold");phase("ASSEMBLE");place(agent,right,bottom,95)},220+start);
+later(()=>{if(off)return;frame.classList.add("rendering");el.style.setProperty("--build-color",agent.color);el.classList.add("constructing");phase("RENDER");place(agent,x,bottom,100)},330+start);
+later(()=>{if(off)return;finish(el);frame.classList.remove("rendering");frame.classList.add("verified");phase("VERIFY ✓");place(agent,right,bottom,45)},570+start);
+later(()=>{frame.classList.add("complete");agent.busy=false;place(agent,Math.max(6,Math.min(innerWidth-90,x+70)),Math.max(80,y-22),85);pump();later(()=>frame.remove(),120)},655+start);
 }
 function pump(){if(off)return;for(const a of cursors){if(a.busy)continue;let item;while(queue.length){const cand=queue.shift();if(cand.dataset.built!=="1"&&visible(cand)){item=cand;break}if(cand.dataset.built!=="1")finish(cand)}if(item)build(a,item)}
 if(!queue.length&&!cursors.some(a=>a.busy)){later(()=>{if(!queue.length&&!cursors.some(a=>a.busy)){hud.hidden=true;active=false;cursors.forEach(a=>{a.cursor.style.opacity="0"})}},150)}}
