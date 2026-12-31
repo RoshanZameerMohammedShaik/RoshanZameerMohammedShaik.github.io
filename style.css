@@ -65,3 +65,27 @@
 @keyframes flame-core{from{transform:scale(.92,1.06)}to{transform:scale(1.09,.89)}}
 @media(prefers-reduced-motion:reduce){.flame-flight{display:none}}
 @media print{.critical-flame,.flame-flight{display:none!important}}
+
+/* Profile-centered security engineering workflow. */
+.hero-lab{padding:17px;align-self:center;overflow:hidden;background:radial-gradient(ellipse at 15% 8%,#30222b 0,transparent 36%),linear-gradient(150deg,#151419,#0b1017);border-color:#59383f;box-shadow:0 0 70px #b7323020}
+.lab-header{padding-bottom:12px;border-bottom:1px solid #45333a;align-items:center;font-size:10px;letter-spacing:.06em}.lab-status{color:#82efbf;white-space:nowrap}.lab-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#82efbf;box-shadow:0 0 12px #82efbf;margin-right:4px}
+.portrait-panel{display:grid;grid-template-columns:132px 1fr;gap:17px;padding:17px 0 19px;align-items:center;border-bottom:1px solid #45333a}
+.portrait-frame{position:relative;aspect-ratio:1;isolation:isolate;padding:5px;background:#13151d;border:1px solid #a45b66;box-shadow:0 0 27px #ff6b6326}
+.hero-lab .profile-portrait{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.04);border-radius:2px}
+.portrait-corner{position:absolute;width:18px;height:18px;border:2px solid #ff8a80;pointer-events:none;box-shadow:0 0 8px #ff6b6355}.pc1{top:-3px;left:-3px;border-right:0;border-bottom:0}.pc2{bottom:-3px;right:-3px;border-left:0;border-top:0}
+.portrait-copy{display:grid;gap:5px;min-width:0}.lab-kicker,.lab-title{font:11px monospace;color:#ff8e86;letter-spacing:.06em}.portrait-copy strong{font-size:clamp(19px,2.1vw,30px);letter-spacing:-.05em;line-height:1.08}.portrait-copy>span:not(.lab-kicker){font-size:13px;color:#bfc3cf}.portrait-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.portrait-tags span{font:10px monospace;padding:4px 6px;border:1px solid #5f3c42;background:#21151c;color:#f0a59d}
+.lab-title{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:15px 0 10px}.lab-title small{font-size:8px;color:#aeb5bb;white-space:nowrap}
+.lab-zone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;position:relative}
+.lab-node{position:relative;display:grid;gap:5px;min-width:0;padding:11px 10px 10px;border:1px solid #593a45;background:linear-gradient(130deg,#24171d,#11121a);min-height:85px}
+.lab-node:after{content:attr(data-node);position:absolute;top:6px;right:8px;font:10px monospace;color:#a35e6a}
+.lab-node small{font:10px monospace;letter-spacing:.04em;color:#ff9488}.lab-node strong{font-size:clamp(12px,1.1vw,15px);line-height:1.2}.lab-node>span{font:10px/1.4 monospace;color:#bdc4c8}
+.lab-testing .lab-node{background:linear-gradient(130deg,#151d26,#11141d);border-color:#3d5869}.lab-testing .lab-node small{color:#75cef5}.lab-testing .lab-node:after{color:#6e9aac}
+.lab-outcomes .lab-node{background:linear-gradient(130deg,#15251f,#10191a);border-color:#3e6556}.lab-outcomes .lab-node small{color:#8ee4b8}.lab-outcomes .lab-node:after{color:#6aa18d}
+.lab-connector{height:24px;display:flex;align-items:center;justify-content:center;gap:6px;font:8px monospace;color:#9cb7c2;white-space:nowrap;position:relative}.lab-connector i{width:1px;height:100%;background:linear-gradient(#ff726b6b,#87e6c399);position:absolute;top:0;left:25%}.lab-connector i:last-child{left:75%}.lab-connector i:after{content:"";display:block;height:6px;width:4px;background:#9ce9f0;box-shadow:0 0 6px #9ce9f0;animation:data-flow 1.9s linear infinite}.lab-connector i:last-child:after{animation-delay:.8s}.lab-connector span{z-index:1;background:#10141a;padding:2px 5px}
+@keyframes data-flow{from{transform:translateY(0)}to{transform:translateY(19px)}}
+.lab-feedback{display:flex;align-items:center;gap:8px;margin-top:12px;color:#8cebd4;font:9px monospace;white-space:nowrap}.lab-feedback i{flex:1;border-top:1px dashed #4c8e7c}
+.lab-footer{margin-top:13px;font-size:9px;letter-spacing:0;gap:6px}
+.builder-cursor{filter:drop-shadow(0 0 4px var(--agent-color)) drop-shadow(0 0 9px var(--agent-color))}.builder-cursor span{background:color-mix(in srgb,var(--agent-color) 14%,#0b0d12);box-shadow:0 0 9px color-mix(in srgb,var(--agent-color) 40%,transparent)}
+.role-media .agent-work{border:1px solid #ff9ee0;align-items:center;justify-content:center;background:#ff9ee00c}.role-media .agent-work i{width:35%;height:85%;border:1px dashed #ff9ee0}.role-media .agent-work span{font:10px monospace;color:#ff9ee0}
+@media(max-width:650px){.hero-lab{padding:12px}.portrait-panel{grid-template-columns:105px 1fr;gap:12px}.lab-title{font-size:10px}.lab-node>span{font-size:9px}.lab-feedback{font-size:8px}.lab-footer{font-size:8px}.lab-node{min-height:78px}}
+@media print{.hero-lab{display:none!important}}
