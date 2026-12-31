@@ -81,7 +81,7 @@ function ignite(el){
  const cx=innerWidth/2-size/2,cy=innerHeight*.43-size*.59375;
  const tx=r.left+r.width/2-size/2,ty=r.top+r.height/2-size*.59375;
  const animation=clone.animate([{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(1.28)",opacity:0,offset:0},{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(1)",opacity:1,offset:.16},{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(.92)",opacity:1,offset:.40},{transform:"translate3d("+tx+"px,"+ty+"px,0) scale("+scale*1.22+")",opacity:1,offset:.89},{transform:"translate3d("+tx+"px,"+ty+"px,0) scale("+scale+")",opacity:1,offset:1}],{duration:2050,easing:"cubic-bezier(.22,.7,.24,1)",fill:"forwards"});
- flameFlight={node:clone,animation};animation.onfinish=()=>{if(flameFlight?.node!==clone)return;clone.remove();flameFlight=null;target.classList.remove("flame-in-flight");target.classList.remove("flame-landed");void target.offsetWidth;target.classList.add("flame-landed")};
+ flameFlight={node:clone,animation,target,originLeft:r.left,originTop:r.top};animation.onfinish=()=>{if(flameFlight?.node!==clone)return;clone.remove();flameFlight=null;target.classList.remove("flame-in-flight");target.classList.remove("flame-landed");void target.offsetWidth;target.classList.add("flame-landed");pump()};
 }
 let counterRaf=0;
 function resetImpactCount(){cancelAnimationFrame(counterRaf);counterRaf=0;const n=document.querySelector(".impact-counter");if(n){n.textContent=n.dataset.count;n.classList.remove("counting","count-settled")}}
@@ -116,7 +116,7 @@ function showPublicationPreview(a,el){
  add("blockquote","editorial-preview-excerpt","“"+info.excerpt+"”");
  add("p","editorial-preview-summary",info.summary);
  const list=add("ul","editorial-preview-points","");info.points.forEach(point=>{const li=document.createElement("li");li.textContent=point;list.append(li)});
- document.body.append(preview);a.publicationPreview=preview;
+ document.body.append(preview);a.publicationPreview=preview;preview.style.visibility=visible(el)?"visible":"hidden";
  const r=el.getBoundingClientRect(),w=Math.min(440,innerWidth-32),h=preview.getBoundingClientRect().height;
  preview.style.width=w+"px";preview.style.left=Math.max(16,Math.min(innerWidth-w-16,r.left+(r.width-w)/2))+"px";
  preview.style.top=Math.max(80,Math.min(innerHeight-h-20,r.top-h-12))+"px";
@@ -137,7 +137,7 @@ function reveal(a,el,f,kind){
  taskDelay(a,()=>{f.classList.add("work");phase(a,steps[2],f,kind);el.classList.add("constructing");if(pub)showPublicationPreview(a,el);if(el.matches(".vuln-total"))animateImpactCount(el);moveCorner(a,el,"bottom-right",590)},1050);
  taskDelay(a,()=>moveCorner(a,el,"bottom-left",550),1670);
  if(pub)taskDelay(a,()=>{phase(a,"COLLAPSE TO LINK",f,kind);landPublicationPreview(a,el)},5600);
- taskDelay(a,()=>{if(pub)clearPublicationPreview(a);finish(el);if(el.matches(".severity-critical"))ignite(el);f.classList.add("verified");phase(a,steps[3],f,kind);addChecks(el);moveCorner(a,el,"bottom-right",300)},pub?6900:2450);
+ taskDelay(a,()=>{if(pub)clearPublicationPreview(a);finish(el);if(el.matches(".severity-critical")&&visible(el))ignite(el);f.classList.add("verified");phase(a,steps[3],f,kind);addChecks(el);moveCorner(a,el,"bottom-right",300)},pub?6900:2450);
  taskDelay(a,()=>end(a,f),pub?7250:2940);
 }
 function inspect(a,el,f,kind){
@@ -156,13 +156,18 @@ function inspect(a,el,f,kind){
 function end(a,f){f.classList.add("complete");delay(()=>f.remove(),740);a.busy=false;a.job=null;a.frame=null;a.anchor=null;const tag=a.cursor.querySelector("span");tag.textContent=displayName(a)+" · READY";a.cursor.style.opacity="0";a.readyAfter=performance.now()+random(55,315);pump()}
 function build(a,job){
  if(off||upward)return;const el=job.el;if(!visible(el))return;
- a.job=job;a.busy=true;active=true;hud.hidden=false;a.cursor.style.opacity="1";
+ a.job=job;a.busy=true;active=true;hud.hidden=false;a.cursor.style.visibility="visible";a.cursor.style.opacity="1";
  const kind=job.kind==="layout"?"section layout":el.matches(".architecture-core")?"architecture":el.matches(".lab-node")?"pipeline module":el.matches("h1,h2,h3")?"heading":el.matches("a,button")?"control":el.matches(".role")?"career record":el.matches("p,.intro")?"copy":"component";
  const f=frameFor(a,el,kind);
  if(job.kind==="reveal")reveal(a,el,f,kind);else inspect(a,el,f,kind);
 }
 function pump(){
- if(off||scanning||upward)return;
+ if(off||scanning)return;
+ if(upward){
+  // Reverse scroll pauses dispatch only. Running jobs keep their own timers.
+  if(!agents.some(a=>a.busy)&&!flameFlight){active=false;hud.hidden=true}
+  return;
+ }
  for(const a of agents){
   if(a.busy)continue;
   a.queue=a.queue.filter(j=>j.kind!=="reveal"||j.el.dataset.built!=="1");
@@ -199,20 +204,24 @@ function suspend(a,settle=false){
 }
 function scan(){
  if(off||scanning)return;scanning=true;
- // Any reverse scroll instantly reveals unbuilt visible content, without starting agents.
- if(upward){
-  for(const a of agents){suspend(a,true);a.queue=[];a.cursor.style.opacity="0"}
-  targets.filter(visible).forEach(finish);sections.filter(visible).forEach(sec=>layoutQueued.add(sec));
-  targets.forEach(el=>{if(el.getBoundingClientRect().bottom<=70)finish(el);queued.delete(el)});
-  hud.hidden=true;active=false;scanning=false;return;
- }
- // Content passed by a fast scroll is finalized rather than built outside the viewport.
- targets.forEach(el=>{const r=el.getBoundingClientRect();if(r.height>0&&r.bottom<=70)finish(el)});
+ // Active jobs continue until their normal completion, even when their targets
+ // temporarily leave the viewport. Keep their overlays from floating on unrelated content.
+ const running=new Set(agents.filter(a=>a.job?.kind==="reveal").map(a=>a.job.el));
  for(const a of agents){
   if(!a.job)continue;
-  if(!visible(a.job.el)){suspend(a,true);continue}
-  if(a.frame){positionFrame(a.frame,a.job.el);if(a.anchor){const r=a.job.el.getBoundingClientRect();moveTo(a,Math.max(6,Math.min(innerWidth-45,r.left+a.anchor.dx)),Math.max(75,Math.min(innerHeight-26,r.top+a.anchor.dy)),85)}}
+  const inView=visible(a.job.el);
+  a.cursor.style.visibility=inView?"visible":"hidden";
+  if(a.frame)a.frame.style.visibility=inView?"visible":"hidden";
+  if(a.publicationPreview)a.publicationPreview.style.visibility=inView?"visible":"hidden";
+  if(inView&&a.frame){positionFrame(a.frame,a.job.el);if(a.anchor){const r=a.job.el.getBoundingClientRect();moveTo(a,Math.max(6,Math.min(innerWidth-45,r.left+a.anchor.dx)),Math.max(75,Math.min(innerHeight-26,r.top+a.anchor.dy)),85)}}
  }
+ if(upward){
+  // Do not enqueue, force-finish, or cancel anything when scrolling back.
+  // Idle queued tasks remain eligible for the next downward visit.
+  scanning=false;pump();return;
+ }
+ // Preserve the existing fast-scroll behavior only for targets that never started.
+ targets.forEach(el=>{const r=el.getBoundingClientRect();if(r.height>0&&r.bottom<=70&&!running.has(el)&&!el.classList.contains("constructing"))finish(el)});
  for(const sec of sections)if(visible(sec)&&!layoutQueued.has(sec)&&targets.some(el=>sec.contains(el)&&el.dataset.built!=="1")){layoutQueued.add(sec);queue(byName.ARCH,{el:sec,kind:"layout"})}
  targets.filter(el=>visible(el)&&parentReady(el)).forEach(enqueue);scanning=false;pump();
 }
@@ -221,7 +230,7 @@ function stop(){resetImpactCount();clearFlameFlight();off=true;active=false;obse
 window.setBuilderMotion=(disabled)=>{if(disabled){stop()}else{off=false;started=false;done=targets.filter(e=>e.dataset.built==="1").length;upward=false;lastScroll=window.scrollY;launch()}};
 document.getElementById("skipBoot").onclick=stop;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&active)stop()});
-function scheduleScan(){if(flameFlight)clearFlameFlight();if(off||!started||scrollRaf)return;scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;scan()})}
+function scheduleScan(){if(flameFlight){const r=flameFlight.target.getBoundingClientRect();flameFlight.node.style.left=(r.left-flameFlight.originLeft)+"px";flameFlight.node.style.top=(r.top-flameFlight.originTop)+"px";flameFlight.node.style.visibility=visible(flameFlight.target)?"visible":"hidden"}if(off||!started||scrollRaf)return;scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;scan()})}
 window.addEventListener("scroll",()=>{const y=window.scrollY;if(y<lastScroll-1)upward=true;else if(y>lastScroll+1)upward=false;lastScroll=y;scheduleScan()},{passive:true});
 window.addEventListener("resize",scheduleScan);
 const welcome=document.getElementById("welcome");
