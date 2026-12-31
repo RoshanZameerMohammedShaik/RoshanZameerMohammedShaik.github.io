@@ -165,20 +165,9 @@ const welcome=document.getElementById("welcome");
 function exitWelcome(){welcome.hidden=true;document.body.classList.remove("welcoming","build-ready")}
 function intro(){
  if(off){exitWelcome();return}
- const duration=2450,begin=performance.now(),startAngle=-Math.PI/2;
- agents.forEach(a=>{a.cursor.style.transitionDuration="0ms";a.cursor.querySelector("span").textContent=displayName(a)});
- function orbit(now){
-  if(off){exitWelcome();return}
-  const elapsed=now-begin,progress=Math.min(1,elapsed/duration);
-  const radius=Math.min(innerWidth*.34,innerHeight*.26,245),cx=innerWidth/2,cy=innerHeight/2;
-  const theta=startAngle+progress*Math.PI*2*1.3;
-  agents.forEach((a,i)=>{const ang=theta+i*Math.PI*2/agents.length;const r=radius*(.94+.06*Math.sin(i*2.4));place(a,cx+Math.cos(ang)*r-12,cy+Math.sin(ang)*r-12,0);a.cursor.style.opacity="1"});
-  if(progress<1){requestAnimationFrame(orbit);return}
-  // Keep the same cursor nodes on screen and continue their paths into their first jobs.
-  launch(true);exitWelcome();
-  setTimeout(()=>agents.forEach(a=>{if(!a.busy)a.cursor.style.opacity="0"}),650);
- }
- requestAnimationFrame(orbit);
+ // Construct the welcome typography first. Agent cursors start only when the real page builds.
+ const duration=2300;
+ setTimeout(()=>{if(off){exitWelcome();return}launch();exitWelcome()},duration);
 }
 requestAnimationFrame(intro);
 })();
