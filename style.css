@@ -119,3 +119,5 @@
 @media(max-width:1000px) and (min-width:901px){.hero-portrait{gap:16px}.portrait-insight h2{font-size:23px}.portrait-insight p{font-size:14px}}
 @media(max-width:900px){.hero-portrait{width:min(100%,550px);gap:22px;margin:8px auto 20px}.portrait-insight h2{font-size:clamp(24px,4vw,32px)}}
 @media(max-width:440px){.hero-portrait{grid-template-columns:minmax(0,1fr) minmax(0,.78fr);gap:15px}.portrait-insight h2{font-size:20px}.portrait-insight p{font-size:13px}}
+
+.hero-visual:not(.hero-portrait){width:100%;max-width:540px;justify-self:center}.architecture-core{filter:drop-shadow(0 0 10px #ff6b6320)}
