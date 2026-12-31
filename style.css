@@ -130,3 +130,16 @@
 .build-running .unbuilt.constructing{animation-duration:.68s}.build-running .unbuilt.constructing[data-builder="content"],.build-running .unbuilt.constructing[data-builder="ui"],.build-running .unbuilt.constructing[data-builder="system"]{animation-duration:.64s}.builder-frame{transition:clip-path .36s ease-out,opacity .35s}.builder-frame .agent-work{transition:opacity .16s}.role-content .agent-work i{transition-duration:.33s}.role-ui .agent-work i{transition-duration:.38s}
 
 .hero-nameplate h1{letter-spacing:-.025em;line-height:.96;font-size:clamp(48px,6.7vw,98px)}.name-portrait{width:clamp(110px,16vw,208px);height:clamp(110px,16vw,208px)}@media(max-width:900px){.name-portrait{width:clamp(116px,24vw,182px);height:clamp(116px,24vw,182px)}}@media(max-width:480px){.hero-nameplate h1{font-size:clamp(38px,10.4vw,56px);letter-spacing:-.018em}.name-portrait{width:clamp(108px,29vw,138px);height:clamp(108px,29vw,138px)}}
+
+/* Scroll-linked career timeline only. Each role has a different illuminated accent. */
+#timeline .role{position:relative;--career-color:#ff6b63;--career-progress:0;border-left:1px solid var(--line);overflow:visible}
+#timeline .role:nth-child(2){--career-color:#69c9ff}
+#timeline .role:nth-child(3){--career-color:#6df1c4}
+#timeline .role:nth-child(4){--career-color:#c9a0ff}
+#timeline .role:nth-child(5){--career-color:#ffd27b}
+#timeline .role::before{content:"";position:absolute;pointer-events:none;left:-1px;top:0;width:3px;height:100%;background:var(--career-color);box-shadow:0 0 7px var(--career-color),0 0 15px color-mix(in srgb,var(--career-color) 55%,transparent);transform:scaleY(var(--career-progress));transform-origin:top center;transition:transform .16s linear;border-radius:2px;z-index:2}
+#timeline .role .date{color:var(--career-color)}
+#timeline .role[open]{border-left:1px solid var(--line)}
+.reduced #timeline .role::before{transform:scaleY(1);transition:none}
+@media(prefers-reduced-motion:reduce){#timeline .role::before{transform:scaleY(1);transition:none}}
+@media print{#timeline .role::before{display:none}#timeline .role .date{color:#222}}
