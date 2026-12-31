@@ -7,24 +7,26 @@ const specs=[
 {name:"CONTENT",color:"#6df1c4",purpose:"Typography and copy"},
 {name:"REVIEW",color:"#d1a0ff",purpose:"Content and hierarchy checks"},
 {name:"SYSTEM",color:"#ffd27b",purpose:"Diagrams and technical modules"},
-{name:"QA",color:"#87a9ff",purpose:"Visual and accessibility checks"}
+{name:"QA",color:"#87a9ff",purpose:"Visual and accessibility checks"},
+{name:"MEDIA",color:"#ff9ee0",purpose:"Portrait and visual composition"}
 ];
-const crewSpecs=specs.flatMap(spec=>["UI","CONTENT","SYSTEM"].includes(spec.name)?[{...spec,lane:"L"},{...spec,lane:"R"}]:[{...spec,lane:""}]);
+const crewSpecs=specs.flatMap(spec=>["UI","CONTENT","SYSTEM","REVIEW","QA"].includes(spec.name)?[{...spec,lane:"L"},{...spec,lane:"R"}]:[{...spec,lane:""}]);
 const agents=crewSpecs.map((spec,i)=>{
  const cursor=document.createElement("div");cursor.className="builder-cursor";cursor.style.setProperty("--agent-color",spec.color);cursor.dataset.role=spec.name.toLowerCase();
  cursor.innerHTML='<svg width="19" height="23" viewBox="0 0 19 23" aria-hidden="true"><path d="M2 1L17 13L10 14L7 22Z" fill="currentColor" stroke="#0a0d12" stroke-width="1.2"/></svg><span></span>';
  container.append(cursor);return {...spec,cursor,i,busy:false,queue:[],job:null,frame:null,timers:new Set(),anchor:null};
 });
 const byName=Object.fromEntries(agents.map(a=>[a.name+a.lane,a]));
+function worker(name,el){return byName[name+lane(el)]||byName[name]}
 function lane(el){const r=el.getBoundingClientRect();return r.left+r.width/2<innerWidth/2?"L":"R"}
 function agentFor(el){const name=owner(el);return byName[name+lane(el)]||byName[name]}
 function displayName(a){return a.name+(a.lane?"/"+a.lane:"")}
-const selector=[".hero .eyebrow",".hero h1",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".hero-visual",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
+const selector=[".hero .eyebrow",".hero h1",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".portrait-panel",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
 const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg"));
 const sections=[...document.querySelectorAll("main > section")];
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
 let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false;
-const pace=.92;
+const pace=.76;
 function delay(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},Math.round(ms*pace));timers.add(t);return t;}
 function place(a,x,y,ms=0){a.anchor=a.job?{dx:x-a.job.el.getBoundingClientRect().left,dy:y-a.job.el.getBoundingClientRect().top}:null;a.cursor.style.transitionDuration=Math.round(ms*pace)+"ms";a.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)"}
 function taskDelay(a,fn,ms){const t=delay(()=>{a.timers.delete(t);fn()},ms);a.timers.add(t);return t}
@@ -41,6 +43,7 @@ function frameFor(a,el,kind){
  const decoration=document.createElement("div");decoration.className="agent-work";f.append(decoration);
  if(a.name==="CONTENT"){const rows=Math.max(1,Math.min(7,Math.round(r.height/24)));for(let i=0;i<rows;i++){const line=document.createElement("i");line.style.width=(i===rows-1?55:95-(i%3)*11)+"%";line.style.setProperty("--row-delay",i*85+"ms");decoration.append(line)}}
  else if(a.name==="UI"){for(let i=0;i<3;i++){const block=document.createElement("i");decoration.append(block)}}
+ else if(a.name==="MEDIA"){decoration.innerHTML='<i></i><span>FRAME / PORTRAIT</span>'}
  else if(a.name==="SYSTEM"){decoration.innerHTML='<i></i><i></i><i></i><span>01 / MAP<br>02 / LINK<br>03 / RENDER</span>'}
  else if(a.name==="ARCH"){decoration.innerHTML='<i></i><i></i><span>GRID / '+Math.round(r.width)+' × '+Math.round(r.height)+'</span>'}
  else if(a.name==="REVIEW"){decoration.innerHTML='<span>CHECK / COPY · HIERARCHY</span>'}
@@ -62,18 +65,19 @@ function ignite(el){
 }
 function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total}
 function owner(el){
- if(el.matches(".hero-visual,.hero-meta span,.vuln-total,.severity-grid > span,.severity-bar,.chips span,.audit-console,.vuln-grid article,.cert-grid div,.education,#skills .card,.feature"))return "SYSTEM";
+ if(el.matches(".portrait-panel"))return "MEDIA";
+ if(el.matches(".lab-node,.lab-connector,.lab-feedback,.hero-meta span,.vuln-total,.severity-grid > span,.severity-bar,.chips span,.audit-console,.vuln-grid article,.cert-grid div,.education,#skills .card,.feature"))return "SYSTEM";
  if(el.matches("a,button,.role,.work-grid .card,.assistant"))return "UI";
  return "CONTENT";
 }
 function queue(a,job){a.queue.push(job);if(!scanning)pump()}
 function addChecks(el){
- if(!reviewed.has(el)&&el.matches("h1,h2,h3,p,.intro,.role,.feature,.card,.education,.cert-grid div,.vuln-grid article")){reviewed.add(el);queue(byName.REVIEW,{el,kind:"check"});}
- if(!qaChecked.has(el)&&el.matches("a,button,.hero-visual,.role,.assistant,.card,.feature")){qaChecked.add(el);queue(byName.QA,{el,kind:"check"});}
+ if(!reviewed.has(el)&&el.matches("h1,h2,h3,p,.intro,.role,.feature,.card,.education,.cert-grid div,.vuln-grid article")){reviewed.add(el);queue(worker("REVIEW",el),{el,kind:"check"});}
+ if(!qaChecked.has(el)&&el.matches("a,button,.portrait-panel,.lab-node,.role,.assistant,.card,.feature")){qaChecked.add(el);queue(worker("QA",el),{el,kind:"check"});}
 }
 function reveal(a,el,f,kind){
  el.dataset.builder=a.name.toLowerCase();el.style.setProperty("--build-color",a.color);
- const steps=a.name==="CONTENT"?["POSITION","TYPESET","WRITE","COPY READY"]:a.name==="UI"?["PLACE","COMPONENT","STYLE","UI READY"]:["MAP","CONNECT","RENDER","MODULE READY"];
+ const steps=a.name==="CONTENT"?["POSITION","TYPESET","WRITE","COPY READY"]:a.name==="UI"?["PLACE","COMPONENT","STYLE","UI READY"]:a.name==="MEDIA"?["FRAME","COMPOSE","RENDER","PHOTO READY"]:["MAP","CONNECT","RENDER","MODULE READY"];
  phase(a,steps[0],f,kind);moveCorner(a,el,"top-left",450);
  taskDelay(a,()=>{f.classList.add("draw");phase(a,steps[1],f,kind);moveCorner(a,el,"top-right",540)},470);
  taskDelay(a,()=>{f.classList.add("work");phase(a,steps[2],f,kind);el.classList.add("constructing");moveCorner(a,el,"bottom-right",590)},1050);
@@ -98,7 +102,7 @@ function end(a,f){f.classList.add("complete");delay(()=>f.remove(),480);a.busy=f
 function build(a,job){
  if(off)return;const el=job.el;if(!visible(el))return;
  a.job=job;a.busy=true;active=true;hud.hidden=false;a.cursor.style.opacity="1";
- const kind=job.kind==="layout"?"section layout":el.matches(".hero-visual")?"architecture diagram":el.matches("h1,h2,h3")?"heading":el.matches("a,button")?"control":el.matches(".role")?"career record":el.matches("p,.intro")?"copy":"component";
+ const kind=job.kind==="layout"?"section layout":el.matches(".portrait-panel")?"portrait":el.matches(".lab-node")?"pipeline module":el.matches("h1,h2,h3")?"heading":el.matches("a,button")?"control":el.matches(".role")?"career record":el.matches("p,.intro")?"copy":"component";
  const f=frameFor(a,el,kind);
  if(job.kind==="reveal")reveal(a,el,f,kind);else inspect(a,el,f,kind);
 }
@@ -110,7 +114,7 @@ function pump(){
   const candidates=a.queue.filter(j=>visible(j.el)).sort((u,v)=>{
     const ur=u.el.getBoundingClientRect(),vr=v.el.getBoundingClientRect();
     // For system modules, construct the large panel before small metadata chips.
-    const priority=j=>j.el.matches(".hero-visual,.feature,.assistant,.severity-critical")?0:1;
+    const priority=j=>j.el.matches(".portrait-panel,.lab-node,.feature,.assistant,.severity-critical")?0:1;
     return priority(u)-priority(v)||ur.top-vr.top;
   });
   if(candidates.length){const j=candidates[0];a.queue.splice(a.queue.indexOf(j),1);build(a,j)}
