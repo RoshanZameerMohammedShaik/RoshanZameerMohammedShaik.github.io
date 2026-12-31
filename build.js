@@ -14,7 +14,7 @@ const crewSpecs=specs.flatMap(spec=>["UI","CONTENT","SYSTEM","REVIEW","QA"].incl
 const agents=crewSpecs.map((spec,i)=>{
  const cursor=document.createElement("div");cursor.className="builder-cursor";cursor.style.setProperty("--agent-color",spec.color);cursor.dataset.role=spec.name.toLowerCase();
  cursor.innerHTML='<svg width="19" height="23" viewBox="0 0 19 23" aria-hidden="true"><path d="M2 1L17 13L10 14L7 22Z" fill="currentColor" stroke="#0a0d12" stroke-width="1.2"/></svg><span></span>';
- container.append(cursor);return {...spec,cursor,i,busy:false,queue:[],job:null,frame:null,timers:new Set(),anchor:null};
+ container.append(cursor);return {...spec,cursor,i,busy:false,queue:[],job:null,frame:null,timers:new Set(),anchor:null,readyAfter:0,wakeTimer:null};
 });
 const byName=Object.fromEntries(agents.map(a=>[a.name+a.lane,a]));
 function worker(name,el){return byName[name+lane(el)]||byName[name]}
@@ -27,6 +27,7 @@ const sections=[...document.querySelectorAll("main > section")];
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
 let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false;
 const pace=.64;
+const random=(min,max)=>min+Math.random()*(max-min);
 function delay(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},Math.round(ms*pace));timers.add(t);return t;}
 function place(a,x,y,ms=0){a.anchor=a.job?{dx:x-a.job.el.getBoundingClientRect().left,dy:y-a.job.el.getBoundingClientRect().top}:null;a.cursor.style.transitionDuration=Math.round(ms*pace)+"ms";a.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)"}
 function taskDelay(a,fn,ms){const t=delay(()=>{a.timers.delete(t);fn()},ms);a.timers.add(t);return t}
@@ -98,7 +99,7 @@ function inspect(a,el,f,kind){
  },1640);
  taskDelay(a,()=>end(a,f),2180);
 }
-function end(a,f){f.classList.add("complete");delay(()=>f.remove(),480);a.busy=false;a.job=null;a.frame=null;a.anchor=null;const tag=a.cursor.querySelector("span");tag.textContent=displayName(a)+" · READY";a.cursor.style.opacity="0";pump()}
+function end(a,f){f.classList.add("complete");delay(()=>f.remove(),480);a.busy=false;a.job=null;a.frame=null;a.anchor=null;const tag=a.cursor.querySelector("span");tag.textContent=displayName(a)+" · READY";a.cursor.style.opacity="0";a.readyAfter=performance.now()+random(80,480);pump()}
 function build(a,job){
  if(off)return;const el=job.el;if(!visible(el))return;
  a.job=job;a.busy=true;active=true;hud.hidden=false;a.cursor.style.opacity="1";
@@ -117,7 +118,18 @@ function pump(){
     const priority=j=>j.el.matches(".portrait-panel,.lab-node,.feature,.assistant,.severity-critical")?0:1;
     return priority(u)-priority(v)||ur.top-vr.top;
   });
-  if(candidates.length){const j=candidates[0];a.queue.splice(a.queue.indexOf(j),1);build(a,j)}
+  if(candidates.length){
+   const remaining=a.readyAfter-performance.now();
+   if(remaining>0){
+    if(!a.wakeTimer)a.wakeTimer=delay(()=>{a.wakeTimer=null;pump()},remaining/pace);
+    continue;
+   }
+   // Shuffle equally important nearby tasks; independent agents need not mirror each other.
+   const first=candidates[0],top=first.el.getBoundingClientRect().top;
+   const nearby=candidates.filter(j=>Math.abs(j.el.getBoundingClientRect().top-top)<95 && (j.el.matches(".portrait-panel,.lab-node,.feature,.assistant,.severity-critical")===first.el.matches(".portrait-panel,.lab-node,.feature,.assistant,.severity-critical")));
+   const j=nearby[Math.floor(Math.random()*nearby.length)]||first;
+   a.queue.splice(a.queue.indexOf(j),1);build(a,j)
+  }
  }
  if(!agents.some(a=>a.busy||a.queue.some(j=>visible(j.el)))){
    if(hideTimer)clearTimeout(hideTimer);
@@ -141,8 +153,8 @@ function scan(){
  for(const sec of sections)if(visible(sec)&&!layoutQueued.has(sec)){layoutQueued.add(sec);queue(byName.ARCH,{el:sec,kind:"layout"})}
  targets.filter(visible).forEach(enqueue);scanning=false;pump();
 }
-function launch(){if(off||started)return;started=true;document.body.classList.add("build-running");targets.forEach(el=>el.classList.add("unbuilt"));count.textContent="0 / "+total;agents.forEach((a,i)=>place(a,(i%2?-20:innerWidth+10),Math.max(80,innerHeight*(.15+.12*i)),0));observer=new IntersectionObserver(()=>scan(),{threshold:0.05});targets.forEach(el=>observer.observe(el));sections.forEach(el=>observer.observe(el));scan()}
-function stop(){clearFlameFlight();off=true;active=false;observer?.disconnect();timers.forEach(clearTimeout);timers.clear();targets.forEach(finish);document.body.classList.remove("build-running");container.querySelectorAll(".builder-frame").forEach(e=>e.remove());agents.forEach(a=>{a.busy=false;a.queue=[];a.job=null;a.frame=null;a.anchor=null;a.timers.clear();a.cursor.style.opacity="0"});hud.hidden=true}
+function launch(){if(off||started)return;started=true;document.body.classList.add("build-running");targets.forEach(el=>el.classList.add("unbuilt"));count.textContent="0 / "+total;const order=[...agents].sort(()=>Math.random()-.5),now=performance.now();order.forEach((a,i)=>{a.readyAfter=now+i*random(48,105)+random(0,90);a.wakeTimer=null;place(a,a.lane==="L"?-20:innerWidth+10,Math.max(80,innerHeight*random(.15,.86)),0)});observer=new IntersectionObserver(()=>scan(),{threshold:0.05});targets.forEach(el=>observer.observe(el));sections.forEach(el=>observer.observe(el));scan()}
+function stop(){clearFlameFlight();off=true;active=false;observer?.disconnect();timers.forEach(clearTimeout);timers.clear();targets.forEach(finish);document.body.classList.remove("build-running");container.querySelectorAll(".builder-frame").forEach(e=>e.remove());agents.forEach(a=>{a.busy=false;a.queue=[];a.job=null;a.frame=null;a.anchor=null;a.timers.clear();a.wakeTimer=null;a.readyAfter=0;a.cursor.style.opacity="0"});hud.hidden=true}
 window.setBuilderMotion=(disabled)=>{if(disabled){stop()}else{off=false;started=false;done=0;targets.forEach(e=>{delete e.dataset.built;queued.delete(e);reviewed.delete(e);qaChecked.delete(e)});sections.forEach(e=>layoutQueued.delete(e));launch()}};
 document.getElementById("skipBoot").onclick=stop;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&active)stop()});
