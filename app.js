@@ -76,3 +76,23 @@ soundStatus();if(soundEnabled){track.autoplay=true;startSound()}
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");let motionOff=reduced.matches;try{if(localStorage.getItem("rz-motion")==="off")motionOff=true}catch{}function setMotion(){document.body.classList.toggle("reduced",motionOff);$("motion").textContent=motionOff?"Effects off":"Effects on";$("motion").setAttribute("aria-pressed",String(motionOff));$("motionTop").textContent=motionOff?"Animations off":"Animations on";$("motionTop").setAttribute("aria-pressed",String(!motionOff));try{localStorage.setItem("rz-motion",motionOff?"off":"on")}catch{}}setMotion();function toggleMotion(){motionOff=!motionOff;setMotion();if(window.setBuilderMotion)window.setBuilderMotion(motionOff)}$("motion").onclick=toggleMotion;$("motionTop").onclick=toggleMotion;
 $("year").textContent=new Date().getFullYear();$("print").onclick=()=>{const ds=[...document.querySelectorAll("details")];const old=ds.map(d=>d.open);ds.forEach(d=>d.open=true);window.print();ds.forEach((d,i)=>d.open=old[i])};
 
+
+// Extend each career accent from the top to the scroll position without changing layout.
+(()=> {
+ const items=[...document.querySelectorAll("#timeline .role")];
+ let tick=0;
+ function update(){
+   tick=0;
+   const line=window.innerHeight*.88;
+   for(const card of items){
+     const box=card.getBoundingClientRect();
+     const progress=Math.max(0,Math.min(1,(line-box.top)/Math.max(1,box.height)));
+     card.style.setProperty("--career-progress",progress.toFixed(4));
+   }
+ }
+ function schedule(){if(!tick)tick=requestAnimationFrame(update)}
+ window.addEventListener("scroll",schedule,{passive:true});
+ window.addEventListener("resize",schedule);
+ items.forEach(card=>card.addEventListener("toggle",schedule));
+ schedule();
+})();
