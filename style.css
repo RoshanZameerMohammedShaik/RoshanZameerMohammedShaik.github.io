@@ -284,3 +284,10 @@ body{isolation:isolate;background:#090b10}
 .builder-frame .agent-work{transition:opacity .20s ease-out}
 .editorial-preview-masthead,.editorial-preview-title,.editorial-preview-byline,.editorial-preview-excerpt,.editorial-preview-summary,.editorial-preview-points,.build-running .hero-publications .publication-card.constructing .publication-source,.build-running .hero-publications .publication-card.constructing .publication-title{animation-timing-function:cubic-bezier(.28,.08,.30,1)}
 @media(prefers-reduced-motion:reduce){.build-running .text-construction.unbuilt.constructing{animation:none!important}}
+
+/* Editorial links: full-width titles and a consistently placed footer action. */
+.hero-publications .publication-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:6px;padding:12px 14px;min-height:110px}
+.hero-publications .publication-title{grid-column:1/-1;line-height:1.45}
+.hero-publications .publication-cta{grid-column:1/-1;justify-self:end;align-self:end;display:inline-flex;align-items:center;gap:5px;border:1px solid #8cebd42f;border-radius:3px;padding:4px 8px;background:#8cebd40a;font-size:11px;line-height:1.3}
+.hero-publications .publication-card:hover .publication-cta,.hero-publications .publication-card:focus-visible .publication-cta{border-color:#8cebd488;background:#8cebd417}
+@media(max-width:430px){.hero-publications .publication-card{min-height:108px;padding:11px 12px}.hero-publications .publication-cta{justify-self:end}}
