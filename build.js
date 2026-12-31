@@ -6,9 +6,11 @@ const cursors=specs.map(([name,color],i)=>{const cursor=document.createElement("
 const selector=[".hero .eyebrow",".hero h1",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".hero-visual",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
 const targets=Array.from(document.querySelectorAll(selector)).filter(el=>!el.closest(".hero-visual svg"));
 let total=targets.length,done=0,queue=[],active=false,off=motionOff,observer,started=false,lastActive=0;
+// Slow the construction so each agent and reveal can be followed.
+const BUILD_PACE=4;
 const timers=new Set();
-function later(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);return t;}
-function place(agent,x,y,ms=0){agent.cursor.style.transitionDuration=ms+"ms";agent.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)";agent.position=[x,y]}
+function later(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},Math.round(ms*BUILD_PACE));timers.add(t);return t;}
+function place(agent,x,y,ms=0){agent.cursor.style.transitionDuration=Math.round(ms*BUILD_PACE)+"ms";agent.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)";agent.position=[x,y]}
 function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");done++;count.textContent=done+" / "+total}
 function visible(el){const r=el.getBoundingClientRect();return r.bottom>65&&r.top<innerHeight-8&&r.width>0&&r.height>0}
 function build(agent,el){if(off||el.dataset.built==="1"){agent.busy=false;return}const r=el.getBoundingClientRect();if(!visible(el)){finish(el);agent.busy=false;return}
