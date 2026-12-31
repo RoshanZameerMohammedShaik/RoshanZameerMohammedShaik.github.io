@@ -7,18 +7,19 @@ roles.forEach((r,i)=>{const d=E("details",undefined,"role");d.open=i===0;const s
 function showSkills(filter){$("skills").replaceChildren();skills.filter(s=>filter==="all"||s.group===filter).forEach(s=>{const c=E("article",undefined,"card");c.append(E("span",s.label,"label"),E("h3",s.title),E("p",s.desc));$("skills").append(c)})}
 document.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-skill]").forEach(x=>x.classList.toggle("chosen",x===b));showSkills(b.dataset.skill)});showSkills("all");
 const track=$("track"),music=$("music");track.volume=1;
-let soundEnabled=true,playPending=false;
+let soundEnabled=true,playPending=false,portfolioEntered=false;
 try{soundEnabled=localStorage.getItem("portfolio-sound")!=="off"}catch{}
 function soundStatus(){music.setAttribute("aria-pressed",String(soundEnabled));$("music-label").textContent=!soundEnabled?"Sound off":track.paused?"Sound on · tap":"Sound on"}
 async function startSound(){if(!soundEnabled||playPending||!track.paused)return;soundEnabled=true;playPending=true;try{await track.play();if(!soundEnabled)track.pause()}catch{}finally{playPending=false;soundStatus()}}
 music.onclick=()=>{if(soundEnabled&&track.paused&&!playPending){startSound();return}soundEnabled=!soundEnabled;try{localStorage.setItem("portfolio-sound",soundEnabled?"on":"off")}catch{}if(soundEnabled){track.autoplay=true;startSound()}else{track.autoplay=false;track.pause()}soundStatus()};
-function firstInteraction(e){if(e.target?.closest?.("#music"))return;if(soundEnabled)startSound()}
+function firstInteraction(e){if(!portfolioEntered||e.target?.closest?.("#music"))return;if(soundEnabled)startSound()}
 // iOS grants media activation on touchend/click rather than touch pointerdown.
 for(const event of ["pointerup","touchend","click","keydown"]){
  document.addEventListener(event,firstInteraction,{capture:true,passive:true});
 }
 track.addEventListener("playing",soundStatus);track.addEventListener("pause",soundStatus);
-soundStatus();if(soundEnabled){track.autoplay=true;startSound()}
+soundStatus();
+window.beginPortfolioSound=()=>{portfolioEntered=true;if(soundEnabled)startSound()};
 
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");let motionOff=reduced.matches;try{if(localStorage.getItem("rz-motion")==="off")motionOff=true}catch{}function setMotion(){document.body.classList.toggle("reduced",motionOff);$("motionTop").textContent=motionOff?"Animations off":"Animations on";$("motionTop").setAttribute("aria-pressed",String(!motionOff));try{localStorage.setItem("rz-motion",motionOff?"off":"on")}catch{}}setMotion();function toggleMotion(){motionOff=!motionOff;setMotion();if(window.setBuilderMotion)window.setBuilderMotion(motionOff)}$("motionTop").onclick=toggleMotion;
 $("year").textContent=new Date().getFullYear();
