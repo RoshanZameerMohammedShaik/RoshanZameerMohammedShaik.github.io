@@ -21,8 +21,8 @@ function worker(name,el){return byName[name+lane(el)]||byName[name]}
 function lane(el){const r=el.getBoundingClientRect();return r.left+r.width/2<innerWidth/2?"L":"R"}
 function agentFor(el){const name=owner(el);return byName[name+lane(el)]||byName[name]}
 function displayName(a){return a.name+(a.lane?"/"+a.lane:"")}
-const selector=[".hero .eyebrow",".hero h1",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".portrait-panel",".portrait-insight h2",".portrait-insight p",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".workflow-section>h3",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
-const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg"));
+const selector=[".hero .eyebrow",".hero h1",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".hero-visual .visual-head",".architecture-core",".hero-visual .visual-foot",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".workflow-section>h3",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
+const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg")||el.matches(".architecture-core"));
 const sections=[...document.querySelectorAll("main > section")];
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
 let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false;
@@ -44,7 +44,7 @@ function frameFor(a,el,kind){
  const decoration=document.createElement("div");decoration.className="agent-work";f.append(decoration);
  if(a.name==="CONTENT"){const rows=Math.max(1,Math.min(7,Math.round(r.height/24)));for(let i=0;i<rows;i++){const line=document.createElement("i");line.style.width=(i===rows-1?55:95-(i%3)*11)+"%";line.style.setProperty("--row-delay",i*85+"ms");decoration.append(line)}}
  else if(a.name==="UI"){for(let i=0;i<3;i++){const block=document.createElement("i");decoration.append(block)}}
- else if(a.name==="MEDIA"){decoration.innerHTML='<i></i><span>FRAME / PORTRAIT</span>'}
+ else if(a.name==="MEDIA"){decoration.innerHTML='<i></i><span>FRAME / ARCHITECTURE</span>'}
  else if(a.name==="SYSTEM"){decoration.innerHTML='<i></i><i></i><i></i><span>01 / MAP<br>02 / LINK<br>03 / RENDER</span>'}
  else if(a.name==="ARCH"){decoration.innerHTML='<i></i><i></i><span>GRID / '+Math.round(r.width)+' × '+Math.round(r.height)+'</span>'}
  else if(a.name==="REVIEW"){decoration.innerHTML='<span>CHECK / COPY · HIERARCHY</span>'}
@@ -66,7 +66,7 @@ function ignite(el){
 }
 function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total}
 function owner(el){
- if(el.matches(".portrait-panel"))return "MEDIA";
+ if(el.matches(".architecture-core"))return "MEDIA";
  if(el.matches(".lab-node,.lab-connector,.lab-feedback,.hero-meta span,.vuln-total,.severity-grid > span,.severity-bar,.chips span,.audit-console,.vuln-grid article,.cert-grid div,.education,#skills .card,.feature"))return "SYSTEM";
  if(el.matches("a,button,.role,.work-grid .card,.assistant"))return "UI";
  return "CONTENT";
@@ -74,11 +74,11 @@ function owner(el){
 function queue(a,job){a.queue.push(job);if(!scanning)pump()}
 function addChecks(el){
  if(!reviewed.has(el)&&el.matches("h1,h2,h3,p,.intro,.role,.feature,.card,.education,.cert-grid div,.vuln-grid article")){reviewed.add(el);queue(worker("REVIEW",el),{el,kind:"check"});}
- if(!qaChecked.has(el)&&el.matches("a,button,.portrait-panel,.lab-node,.role,.assistant,.card,.feature")){qaChecked.add(el);queue(worker("QA",el),{el,kind:"check"});}
+ if(!qaChecked.has(el)&&el.matches("a,button,.architecture-core,.lab-node,.role,.assistant,.card,.feature")){qaChecked.add(el);queue(worker("QA",el),{el,kind:"check"});}
 }
 function reveal(a,el,f,kind){
  el.dataset.builder=a.name.toLowerCase();el.style.setProperty("--build-color",a.color);
- const steps=a.name==="CONTENT"?["POSITION","TYPESET","WRITE","COPY READY"]:a.name==="UI"?["PLACE","COMPONENT","STYLE","UI READY"]:a.name==="MEDIA"?["FRAME","COMPOSE","RENDER","PHOTO READY"]:["MAP","CONNECT","RENDER","MODULE READY"];
+ const steps=a.name==="CONTENT"?["POSITION","TYPESET","WRITE","COPY READY"]:a.name==="UI"?["PLACE","COMPONENT","STYLE","UI READY"]:a.name==="MEDIA"?["FRAME","COMPOSE","RENDER","VISUAL READY"]:["MAP","CONNECT","RENDER","MODULE READY"];
  phase(a,steps[0],f,kind);moveCorner(a,el,"top-left",450);
  taskDelay(a,()=>{f.classList.add("draw");phase(a,steps[1],f,kind);moveCorner(a,el,"top-right",540)},470);
  taskDelay(a,()=>{f.classList.add("work");phase(a,steps[2],f,kind);el.classList.add("constructing");moveCorner(a,el,"bottom-right",590)},1050);
@@ -103,7 +103,7 @@ function end(a,f){f.classList.add("complete");delay(()=>f.remove(),480);a.busy=f
 function build(a,job){
  if(off)return;const el=job.el;if(!visible(el))return;
  a.job=job;a.busy=true;active=true;hud.hidden=false;a.cursor.style.opacity="1";
- const kind=job.kind==="layout"?"section layout":el.matches(".portrait-panel")?"portrait":el.matches(".lab-node")?"pipeline module":el.matches("h1,h2,h3")?"heading":el.matches("a,button")?"control":el.matches(".role")?"career record":el.matches("p,.intro")?"copy":"component";
+ const kind=job.kind==="layout"?"section layout":el.matches(".architecture-core")?"architecture":el.matches(".lab-node")?"pipeline module":el.matches("h1,h2,h3")?"heading":el.matches("a,button")?"control":el.matches(".role")?"career record":el.matches("p,.intro")?"copy":"component";
  const f=frameFor(a,el,kind);
  if(job.kind==="reveal")reveal(a,el,f,kind);else inspect(a,el,f,kind);
 }
@@ -115,7 +115,7 @@ function pump(){
   const candidates=a.queue.filter(j=>visible(j.el)).sort((u,v)=>{
     const ur=u.el.getBoundingClientRect(),vr=v.el.getBoundingClientRect();
     // For system modules, construct the large panel before small metadata chips.
-    const priority=j=>j.el.matches(".portrait-panel,.lab-node,.feature,.assistant,.severity-critical")?0:1;
+    const priority=j=>j.el.matches(".architecture-core,.lab-node,.feature,.assistant,.severity-critical")?0:1;
     return priority(u)-priority(v)||ur.top-vr.top;
   });
   if(candidates.length){
@@ -126,7 +126,7 @@ function pump(){
    }
    // Shuffle equally important nearby tasks; independent agents need not mirror each other.
    const first=candidates[0],top=first.el.getBoundingClientRect().top;
-   const nearby=candidates.filter(j=>Math.abs(j.el.getBoundingClientRect().top-top)<95 && (j.el.matches(".portrait-panel,.lab-node,.feature,.assistant,.severity-critical")===first.el.matches(".portrait-panel,.lab-node,.feature,.assistant,.severity-critical")));
+   const nearby=candidates.filter(j=>Math.abs(j.el.getBoundingClientRect().top-top)<95 && (j.el.matches(".architecture-core,.lab-node,.feature,.assistant,.severity-critical")===first.el.matches(".architecture-core,.lab-node,.feature,.assistant,.severity-critical")));
    const j=nearby[Math.floor(Math.random()*nearby.length)]||first;
    a.queue.splice(a.queue.indexOf(j),1);build(a,j)
   }
