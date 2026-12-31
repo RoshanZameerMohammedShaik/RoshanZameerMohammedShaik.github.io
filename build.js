@@ -80,16 +80,46 @@ function addChecks(el){
  if(!reviewed.has(el)&&el.matches("h1,h2,h3,p,.intro,.role,.feature,.card,.education,.cert-grid div,.vuln-grid article,.publication-card")){reviewed.add(el);queue(worker("REVIEW",el),{el,kind:"check"});}
  if(!qaChecked.has(el)&&el.matches("a,button,.architecture-core,.lab-node,.role,.assistant,.card,.feature")){qaChecked.add(el);queue(worker("QA",el),{el,kind:"check"});}
 }
+// Build a readable editorial preview, then animate it into the actual article link.
+const editorialPreviews={
+ lngfrm:{date:"May 2, 2026",author:"Mike Malone",excerpt:"Automated controls are useful for catching repeatable issues early, but they need to be complemented by targeted human review",summary:"Practical security controls embedded in development, with threat modeling and human review of identity and authorization boundaries.",points:["Security ownership across cloud and SaaS teams","Backend authorization and business-logic assessment"]},
+ sq:{date:"April 19, 2026",author:"Success Quarterly",excerpt:"AI can improve speed, scale, and pattern recognition",summary:"How AI helps security practitioners prioritize meaningful risks while human engineering judgment remains central.",points:["AI-assisted pattern recognition and risk prioritization","Secure-by-design AI systems, tools and trust boundaries"]}
+};
+function clearPublicationPreview(a){a.publicationPreview?.remove();a.publicationPreview=null}
+function showPublicationPreview(a,el){
+ clearPublicationPreview(a);
+ const info=editorialPreviews[el.dataset.publication];if(!info)return;
+ const preview=document.createElement("div");preview.className="editorial-preview";preview.setAttribute("aria-hidden","true");
+ const add=(tag,cls,value)=>{const n=document.createElement(tag);n.className=cls;n.textContent=value;preview.append(n);return n};
+ add("div","editorial-preview-masthead",el.querySelector(".publication-source").textContent+"   ·   "+info.date);
+ add("div","editorial-preview-title",el.querySelector(".publication-title").textContent);
+ add("div","editorial-preview-byline","EDITORIAL FEATURE · "+info.author);
+ add("blockquote","editorial-preview-excerpt","“"+info.excerpt+"”");
+ add("p","editorial-preview-summary",info.summary);
+ const list=add("ul","editorial-preview-points","");info.points.forEach(point=>{const li=document.createElement("li");li.textContent=point;list.append(li)});
+ document.body.append(preview);a.publicationPreview=preview;
+ const r=el.getBoundingClientRect(),w=Math.min(440,innerWidth-32),h=preview.getBoundingClientRect().height;
+ preview.style.width=w+"px";preview.style.left=Math.max(16,Math.min(innerWidth-w-16,r.left+(r.width-w)/2))+"px";
+ preview.style.top=Math.max(80,Math.min(innerHeight-h-20,r.top-h-12))+"px";
+}
+function landPublicationPreview(a,el){
+ const preview=a.publicationPreview;if(!preview)return;
+ const p=preview.getBoundingClientRect(),r=el.getBoundingClientRect();
+ preview.style.setProperty("--land-x",(r.left+r.width/2-p.left-p.width/2)+"px");
+ preview.style.setProperty("--land-y",(r.top+r.height/2-p.top-p.height/2)+"px");
+ preview.classList.add("editorial-land");
+}
 function reveal(a,el,f,kind){
  el.dataset.builder=a.name.toLowerCase();el.style.setProperty("--build-color",a.color);
  const pub=el.matches(".publication-card");
- const steps=pub?["PLACE LINK","DRAW CARD","RENDER TITLE","LINK READY"]:a.name==="CONTENT"?["POSITION","TYPESET","WRITE","COPY READY"]:a.name==="UI"?["PLACE","COMPONENT","STYLE","UI READY"]:a.name==="MEDIA"?["FRAME","COMPOSE","RENDER","VISUAL READY"]:["MAP","CONNECT","RENDER","MODULE READY"];
+ const steps=pub?["PLACE LINK","DRAW ARTICLE","RENDER ARTICLE","LINK READY"]:a.name==="CONTENT"?["POSITION","TYPESET","WRITE","COPY READY"]:a.name==="UI"?["PLACE","COMPONENT","STYLE","UI READY"]:a.name==="MEDIA"?["FRAME","COMPOSE","RENDER","VISUAL READY"]:["MAP","CONNECT","RENDER","MODULE READY"];
  phase(a,steps[0],f,kind);moveCorner(a,el,"top-left",450);
  taskDelay(a,()=>{f.classList.add("draw");phase(a,steps[1],f,kind);moveCorner(a,el,"top-right",540)},470);
- taskDelay(a,()=>{f.classList.add("work");phase(a,steps[2],f,kind);el.classList.add("constructing");if(el.matches(".vuln-total"))animateImpactCount(el);moveCorner(a,el,"bottom-right",590)},1050);
+ taskDelay(a,()=>{f.classList.add("work");phase(a,steps[2],f,kind);el.classList.add("constructing");if(pub)showPublicationPreview(a,el);if(el.matches(".vuln-total"))animateImpactCount(el);moveCorner(a,el,"bottom-right",590)},1050);
  taskDelay(a,()=>moveCorner(a,el,"bottom-left",550),1670);
- taskDelay(a,()=>{finish(el);if(el.matches(".severity-critical"))ignite(el);f.classList.add("verified");phase(a,steps[3],f,kind);addChecks(el);moveCorner(a,el,"bottom-right",300)},pub?3350:2450);
- taskDelay(a,()=>end(a,f),pub?3750:2940);
+ if(pub)taskDelay(a,()=>{phase(a,"COLLAPSE TO LINK",f,kind);landPublicationPreview(a,el)},5600);
+ taskDelay(a,()=>{if(pub)clearPublicationPreview(a);finish(el);if(el.matches(".severity-critical"))ignite(el);f.classList.add("verified");phase(a,steps[3],f,kind);addChecks(el);moveCorner(a,el,"bottom-right",300)},pub?6900:2450);
+ taskDelay(a,()=>end(a,f),pub?7250:2940);
 }
 function inspect(a,el,f,kind){
  const arch=a.name==="ARCH",review=a.name==="REVIEW";
@@ -143,7 +173,7 @@ function pump(){
 }
 function enqueue(el){if(el===heroPortrait&&heroName&&heroName.dataset.built!=="1")return;if(off||el.dataset.built==="1"||queued.has(el))return;queued.add(el);queue(agentFor(el),{el,kind:"reveal"})}
 function suspend(a){
- const j=a.job;if(!j)return;
+ const j=a.job;if(!j)return;clearPublicationPreview(a);
  a.timers.forEach(t=>{clearTimeout(t);timers.delete(t)});a.timers.clear();a.frame?.remove();a.frame=null;a.anchor=null;a.job=null;a.busy=false;a.cursor.style.opacity="0";
  if(j.kind==="reveal"&&j.el.dataset.built!=="1"){if(j.el.matches(".vuln-total"))resetImpactCount();j.el.classList.remove("constructing");j.el.removeAttribute("data-builder");queued.delete(j.el)}
  else if(j.kind!=="reveal"){a.queue.push(j)}
@@ -159,7 +189,7 @@ function scan(){
  targets.filter(visible).forEach(enqueue);scanning=false;pump();
 }
 function launch(fromWelcome=false){if(off||started)return;started=true;document.body.classList.add("build-running");targets.forEach(el=>el.classList.add("unbuilt"));count.textContent="0 / "+total;const order=[...agents].sort(()=>Math.random()-.5),now=performance.now();order.forEach((a,i)=>{a.readyAfter=now+i*random(34,80)+random(0,65);a.wakeTimer=null;if(!fromWelcome)place(a,a.lane==="L"?-20:innerWidth+10,Math.max(80,innerHeight*random(.15,.86)),0);else a.cursor.style.opacity="1"});observer=new IntersectionObserver(()=>scan(),{threshold:0.05});targets.forEach(el=>observer.observe(el));sections.forEach(el=>observer.observe(el));scan()}
-function stop(){resetImpactCount();clearFlameFlight();off=true;active=false;observer?.disconnect();timers.forEach(clearTimeout);timers.clear();targets.forEach(finish);document.body.classList.remove("build-running");container.querySelectorAll(".builder-frame").forEach(e=>e.remove());agents.forEach(a=>{a.busy=false;a.queue=[];a.job=null;a.frame=null;a.anchor=null;a.timers.clear();a.wakeTimer=null;a.readyAfter=0;a.cursor.style.opacity="0"});hud.hidden=true}
+function stop(){resetImpactCount();clearFlameFlight();off=true;active=false;observer?.disconnect();timers.forEach(clearTimeout);timers.clear();targets.forEach(finish);document.body.classList.remove("build-running");container.querySelectorAll(".builder-frame").forEach(e=>e.remove());agents.forEach(a=>{clearPublicationPreview(a);a.busy=false;a.queue=[];a.job=null;a.frame=null;a.anchor=null;a.timers.clear();a.wakeTimer=null;a.readyAfter=0;a.cursor.style.opacity="0"});hud.hidden=true}
 window.setBuilderMotion=(disabled)=>{if(disabled){stop()}else{off=false;started=false;done=0;targets.forEach(e=>{delete e.dataset.built;queued.delete(e);reviewed.delete(e);qaChecked.delete(e)});sections.forEach(e=>layoutQueued.delete(e));launch()}};
 document.getElementById("skipBoot").onclick=stop;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&active)stop()});
