@@ -227,3 +227,12 @@ h1,h2,h3,.hero-nameplate h1,.welcome-title,.impact-panel .vuln-total strong,.pub
 .controls-panel button:hover{border-color:#ff6b63;color:#f3f2f1}
 @media(max-width:760px){.top{column-gap:12px;row-gap:9px}.top nav{order:3;flex:1 0 100%;margin-right:0;width:100%;gap:18px}.top .controls-menu{margin-left:auto}}
 @media print{.controls-menu{display:none!important}}
+
+/* The visitor's Enter gesture starts the soundtrack and the ignition together. */
+.enter-portfolio{position:relative;display:inline-grid;place-items:center;min-width:126px;min-height:44px;margin-top:25px;padding:9px 23px;color:#fff6f2;background:linear-gradient(125deg,#54282d,#25171e);border:1px solid #ff8177;border-radius:3px;font:700 15px/1.4 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 0 20px #ff6b6328;transition:background .2s,box-shadow .2s}
+.enter-portfolio:hover,.enter-portfolio:focus-visible{background:#793239;box-shadow:0 0 26px #ff6b6355}
+.welcome-screen.awaiting-entry .welcome-track i,.welcome-screen.awaiting-entry .welcome-track i:before,.welcome-screen.awaiting-entry .welcome-track i em,.welcome-screen.awaiting-entry .welcome-embers b{animation:none!important}
+.welcome-screen.awaiting-entry .welcome-track i{width:0;visibility:hidden}
+.welcome-screen.igniting .enter-portfolio{visibility:hidden;pointer-events:none}
+.welcome-screen.igniting .welcome-track i{visibility:visible;animation:ignite-width 2.3s linear both}
+@media(prefers-reduced-motion:reduce){.welcome-screen:not([hidden]){display:grid!important}.welcome-screen .welcome-glyphs b,.welcome-screen .welcome-sub{animation:none!important}.welcome-track i,.welcome-embers{animation:none!important}}
