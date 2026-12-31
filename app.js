@@ -43,3 +43,6 @@ $("year").textContent=new Date().getFullYear();
  items.forEach(card=>card.addEventListener("toggle",schedule));
  schedule();
 })();
+
+// Close the Controls disclosure on an outside click or Escape.
+(()=>{const menu=document.getElementById("controlsMenu");if(!menu)return;document.addEventListener("click",e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus()}})})();
