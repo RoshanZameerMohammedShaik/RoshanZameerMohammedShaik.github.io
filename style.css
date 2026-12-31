@@ -46,7 +46,22 @@
 /* Hero impact metrics: compact and responsive, severity conveyed by text and color. */
 .vuln-metrics{margin-top:22px;padding:16px 17px 13px;border:1px solid #513135;background:linear-gradient(130deg,#211316,#101219);max-width:610px}
 .vuln-total{display:flex;align-items:center;gap:15px;margin-bottom:14px}.vuln-total>b{font:850 clamp(38px,5vw,63px)/.95 ui-monospace,monospace;color:#ff6b63;letter-spacing:-.07em}.vuln-total strong{display:block;font-size:15px;line-height:1.25}.vuln-total small{display:block;color:#b5adb8;font:12px/1.4 monospace;margin-top:5px}
-.severity-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.severity-grid span{display:grid;border-top:1px solid currentColor;padding-top:5px;font:11px/1.4 monospace;white-space:nowrap}.severity-grid b{font:750 23px/1.2 monospace}.severity-critical{color:#ff4567}.severity-high{color:#ff7864}.severity-medium{color:#f6c66b}.severity-low{color:#76cdb8}
+.severity-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.severity-grid > span{display:grid;border-top:1px solid currentColor;padding-top:5px;font:11px/1.4 monospace;white-space:nowrap}.severity-grid b{font:750 23px/1.2 monospace}.severity-critical{color:#ff4567}.severity-high{color:#ff7864}.severity-medium{color:#f6c66b}.severity-low{color:#76cdb8}
 .severity-bar{display:flex;gap:2px;height:5px;margin-top:12px}.severity-bar i{flex:var(--n);min-width:3px;background:var(--c)}
 @media(max-width:650px){.vuln-metrics{padding:13px}.severity-grid b{font-size:20px}.vuln-total strong{font-size:14px}}
-@media print{.vuln-metrics{background:white;color:black;border-color:#aaa}.vuln-total small{color:#333}.severity-grid span,.vuln-total>b{color:#333}}
+@media print{.vuln-metrics{background:white;color:black;border-color:#aaa}.vuln-total small{color:#333}.severity-grid > span,.vuln-total>b{color:#333}}
+
+/* Critical severity: dramatic flame lands when its tile is completed. */
+.severity-critical>b{display:flex;align-items:center;gap:5px}
+.critical-flame{display:inline-block;width:18px;height:22px;position:relative;flex:none;vertical-align:middle;filter:drop-shadow(0 0 5px #ff5b2b9c)}
+.critical-flame svg,.flame-flight svg{display:block;width:100%;height:100%;overflow:visible}
+.critical-flame .flame-outer,.flame-flight .flame-outer{transform-origin:50% 95%;animation:flame-flicker .48s ease-in-out infinite alternate}
+.critical-flame .flame-middle,.flame-flight .flame-middle{transform-origin:50% 95%;animation:flame-flicker .33s ease-in-out infinite alternate-reverse}
+.critical-flame .flame-core,.flame-flight .flame-core{transform-origin:50% 95%;animation:flame-core .41s ease-in-out infinite alternate}
+.flame-flight{position:fixed;z-index:100;pointer-events:none;transform-origin:center;filter:drop-shadow(0 0 18px #ff591d99) drop-shadow(0 0 44px #ff3a2040);will-change:transform,opacity}
+.critical-flame.flame-in-flight{visibility:hidden!important}.critical-flame.flame-landed:after{content:"";position:absolute;inset:-6px;border:1px solid #ff9c44;border-radius:50%;animation:flame-impact .6s ease-out forwards;pointer-events:none}
+@keyframes flame-impact{from{transform:scale(.6);opacity:.8}to{transform:scale(2.3);opacity:0}}
+@keyframes flame-flicker{0%{transform:scale(.94,1.03) skewX(-4deg)}100%{transform:scale(1.06,.91) skewX(4deg)}}
+@keyframes flame-core{from{transform:scale(.92,1.06)}to{transform:scale(1.09,.89)}}
+@media(prefers-reduced-motion:reduce){.flame-flight{display:none}}
+@media print{.critical-flame,.flame-flight{display:none!important}}
