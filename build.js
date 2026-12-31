@@ -24,7 +24,7 @@ const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".
 const sections=[...document.querySelectorAll("main > section")];
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
 let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false;
-const pace=1.15;
+const pace=.92;
 function delay(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},Math.round(ms*pace));timers.add(t);return t;}
 function place(a,x,y,ms=0){a.anchor=a.job?{dx:x-a.job.el.getBoundingClientRect().left,dy:y-a.job.el.getBoundingClientRect().top}:null;a.cursor.style.transitionDuration=Math.round(ms*pace)+"ms";a.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)"}
 function taskDelay(a,fn,ms){const t=delay(()=>{a.timers.delete(t);fn()},ms);a.timers.add(t);return t}
@@ -53,11 +53,11 @@ function ignite(el){
  const target=el.querySelector(".critical-flame");if(!target||off||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  clearFlameFlight();const r=target.getBoundingClientRect();if(r.width<1||r.height<1)return;
  const clone=target.cloneNode(true);clone.classList.remove("critical-flame");clone.classList.add("flame-flight");clone.setAttribute("aria-hidden","true");
- const size=Math.min(270,innerWidth*.48,innerHeight*.42),scale=r.width/size;
+ const size=Math.min(420,innerWidth*.68,innerHeight*.62),scale=r.width/size;
  clone.style.width=size+"px";clone.style.height=size*1.1875+"px";clone.style.left="0";clone.style.top="0";document.body.append(clone);target.classList.add("flame-in-flight");
  const cx=innerWidth/2-size/2,cy=innerHeight*.43-size*.59375;
  const tx=r.left+r.width/2-size/2,ty=r.top+r.height/2-size*.59375;
- const animation=clone.animate([{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(1.14)",opacity:0,offset:0},{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(1)",opacity:1,offset:.16},{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(.92)",opacity:1,offset:.34},{transform:"translate3d("+tx+"px,"+ty+"px,0) scale("+scale*1.22+")",opacity:1,offset:.83},{transform:"translate3d("+tx+"px,"+ty+"px,0) scale("+scale+")",opacity:1,offset:1}],{duration:1250,easing:"cubic-bezier(.22,.7,.24,1)",fill:"forwards"});
+ const animation=clone.animate([{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(1.28)",opacity:0,offset:0},{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(1)",opacity:1,offset:.16},{transform:"translate3d("+cx+"px,"+cy+"px,0) scale(.92)",opacity:1,offset:.40},{transform:"translate3d("+tx+"px,"+ty+"px,0) scale("+scale*1.22+")",opacity:1,offset:.89},{transform:"translate3d("+tx+"px,"+ty+"px,0) scale("+scale+")",opacity:1,offset:1}],{duration:2050,easing:"cubic-bezier(.22,.7,.24,1)",fill:"forwards"});
  flameFlight={node:clone,animation};animation.onfinish=()=>{if(flameFlight?.node!==clone)return;clone.remove();flameFlight=null;target.classList.remove("flame-in-flight");target.classList.remove("flame-landed");void target.offsetWidth;target.classList.add("flame-landed")};
 }
 function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total}
@@ -110,7 +110,7 @@ function pump(){
   const candidates=a.queue.filter(j=>visible(j.el)).sort((u,v)=>{
     const ur=u.el.getBoundingClientRect(),vr=v.el.getBoundingClientRect();
     // For system modules, construct the large panel before small metadata chips.
-    const priority=j=>j.el.matches(".hero-visual,.feature,.assistant")?0:1;
+    const priority=j=>j.el.matches(".hero-visual,.feature,.assistant,.severity-critical")?0:1;
     return priority(u)-priority(v)||ur.top-vr.top;
   });
   if(candidates.length){const j=candidates[0];a.queue.splice(a.queue.indexOf(j),1);build(a,j)}
