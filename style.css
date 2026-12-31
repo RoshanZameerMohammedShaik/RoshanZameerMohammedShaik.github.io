@@ -194,3 +194,13 @@
 .build-running .hero-publications .publication-card.constructing .publication-title{animation:publication-text .38s .1s ease both}
 .build-running .hero-publications .publication-card.constructing .publication-cta{animation:publication-land .34s .29s cubic-bezier(.12,.8,.2,1) both}
 @media(max-width:430px){.hero-publications .publication-card{grid-template-columns:1fr}.hero-publications .publication-cta{justify-self:start}}
+
+/* Raise the hero identity so it is visible alongside the larger impact card. */
+@media(min-width:901px){.hero{align-items:start;padding-top:clamp(36px,4vw,58px)}.hero-copy{align-self:start;padding-top:clamp(24px,5vh,52px)}}
+@media(max-width:900px){.hero-copy{align-self:start}}
+/* Explicitly reveal each article's content while its agent draws the link. */
+.build-running .hero-publications .publication-card.constructing{visibility:visible!important;animation:publication-assemble .90s cubic-bezier(.15,.8,.25,1) both!important}
+.build-running .hero-publications .publication-card.constructing .publication-source{animation:publication-text .34s .06s steps(14,end) both}
+.build-running .hero-publications .publication-card.constructing .publication-title{animation:publication-text .62s .17s steps(24,end) both}
+.build-running .hero-publications .publication-card.constructing .publication-cta{animation:publication-land .40s .50s cubic-bezier(.12,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.build-running .hero-publications .publication-card.constructing,.build-running .hero-publications .publication-card.constructing *{animation:none!important}}
