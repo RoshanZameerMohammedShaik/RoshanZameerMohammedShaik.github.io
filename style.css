@@ -262,3 +262,16 @@ h1,h2,h3,.hero-nameplate h1,.welcome-title,.impact-panel .vuln-total strong,.pub
 .build-running .text-construction.unbuilt.constructing{visibility:visible;animation:text-build-reveal .66s steps(28,end) both!important}
 @keyframes text-build-reveal{0%{clip-path:inset(0 100% 0 0);opacity:0}10%{opacity:1}100%{clip-path:inset(0 0 0 0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.build-running .text-construction{animation:none!important}}
+
+/* One stable viewport background for welcome, construction and the finished page.
+   Isolate the negative-z layer above the root canvas so browsers cannot hide it
+   behind the body; keep the grid independent of animated content. */
+html{background:#090b10}
+body{isolation:isolate;background:#090b10}
+.grid-bg{position:fixed;inset:0;z-index:-1;opacity:1;pointer-events:none;mask-image:none;-webkit-mask-image:none;background:radial-gradient(ellipse at 78% 8%,#57232a69 0%,transparent 49%),radial-gradient(ellipse at 10% 88%,#222f4738 0%,transparent 55%),#090b10;background-size:auto}
+.grid-bg::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#e2b6ba0a 1px,transparent 1px),linear-gradient(90deg,#e2b6ba0a 1px,transparent 1px);background-size:44px 44px;opacity:.85;mask-image:linear-gradient(#000 0%,#000a 72%,#0005 100%);-webkit-mask-image:linear-gradient(#000 0%,#000a 72%,#0005 100%)}
+.welcome-screen{background:transparent}
+.welcome-screen::before{background:radial-gradient(ellipse at 50% 52%,#4f20295e 0%,transparent 59%);background-size:auto;opacity:1;mask-image:none;-webkit-mask-image:none;pointer-events:none;transition:opacity .55s ease}
+.welcome-screen.igniting::before{opacity:0;transition:opacity 2.3s ease-in-out}
+.welcome-message{position:relative;z-index:1}
+@media print{html,body{background:white!important}.grid-bg,.welcome-screen{display:none!important}}
