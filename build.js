@@ -6,7 +6,7 @@ const specs=[
 {name:"UI",color:"#69c9ff",purpose:"Controls and components"},
 {name:"CONTENT",color:"#6df1c4",purpose:"Typography and copy"},
 {name:"REVIEW",color:"#d1a0ff",purpose:"Content and hierarchy checks"},
-{name:"SYSTEM",color:"#ffd27b",purpose:"Diagrams and technical modules"},
+{name:"SYSTEM",color:"#ffd27b",purpose:"Metrics and technical modules"},
 {name:"QA",color:"#87a9ff",purpose:"Visual and accessibility checks"},
 {name:"MEDIA",color:"#ff9ee0",purpose:"Portrait and visual composition"}
 ];
@@ -21,7 +21,7 @@ function worker(name,el){return byName[name+lane(el)]||byName[name]}
 function lane(el){const r=el.getBoundingClientRect();return r.left+r.width/2<innerWidth/2?"L":"R"}
 function agentFor(el){const name=owner(el);return byName[name+lane(el)]||byName[name]}
 function displayName(a){return a.name+(a.lane?"/"+a.lane:"")}
-const selector=[".hero .eyebrow",".hero h1",".name-portrait",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".hero-visual .visual-head",".architecture-core",".hero-visual .visual-foot",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
+const selector=[".hero .eyebrow",".hero h1",".name-portrait",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".impact-head",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
 const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg")||el.matches(".architecture-core"));
 const sections=[...document.querySelectorAll("main > section")];
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
@@ -44,7 +44,7 @@ function frameFor(a,el,kind){
  const decoration=document.createElement("div");decoration.className="agent-work";f.append(decoration);
  if(a.name==="CONTENT"){const rows=Math.max(1,Math.min(7,Math.round(r.height/24)));for(let i=0;i<rows;i++){const line=document.createElement("i");line.style.width=(i===rows-1?55:95-(i%3)*11)+"%";line.style.setProperty("--row-delay",i*85+"ms");decoration.append(line)}}
  else if(a.name==="UI"){for(let i=0;i<3;i++){const block=document.createElement("i");decoration.append(block)}}
- else if(a.name==="MEDIA"){decoration.innerHTML='<i></i><span>FRAME / ARCHITECTURE</span>'}
+ else if(a.name==="MEDIA"){decoration.innerHTML='<i></i><span>FRAME / PORTRAIT</span>'}
  else if(a.name==="SYSTEM"){decoration.innerHTML='<i></i><i></i><i></i><span>01 / MAP<br>02 / LINK<br>03 / RENDER</span>'}
  else if(a.name==="ARCH"){decoration.innerHTML='<i></i><i></i><span>GRID / '+Math.round(r.width)+' × '+Math.round(r.height)+'</span>'}
  else if(a.name==="REVIEW"){decoration.innerHTML='<span>CHECK / COPY · HIERARCHY</span>'}
@@ -66,7 +66,7 @@ function ignite(el){
 }
 function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total}
 function owner(el){
- if(el.matches(".architecture-core,.name-portrait"))return "MEDIA";
+ if(el.matches(".name-portrait"))return "MEDIA";
  if(el.matches(".lab-node,.lab-connector,.lab-feedback,.hero-meta span,.vuln-total,.severity-grid > span,.severity-bar,.chips span,.audit-console,.vuln-grid article,.cert-grid div,.education,#skills .card,.feature"))return "SYSTEM";
  if(el.matches("a,button,.role,.work-grid .card,.assistant"))return "UI";
  return "CONTENT";
@@ -115,7 +115,7 @@ function pump(){
   const candidates=a.queue.filter(j=>visible(j.el)).sort((u,v)=>{
     const ur=u.el.getBoundingClientRect(),vr=v.el.getBoundingClientRect();
     // For system modules, construct the large panel before small metadata chips.
-    const priority=j=>j.el.matches(".architecture-core,.lab-node,.feature,.assistant,.severity-critical")?0:1;
+    const priority=j=>j.el.matches(".vuln-total,.lab-node,.feature,.assistant,.severity-critical")?0:1;
     return priority(u)-priority(v)||ur.top-vr.top;
   });
   if(candidates.length){
@@ -126,7 +126,7 @@ function pump(){
    }
    // Shuffle equally important nearby tasks; independent agents need not mirror each other.
    const first=candidates[0],top=first.el.getBoundingClientRect().top;
-   const nearby=candidates.filter(j=>Math.abs(j.el.getBoundingClientRect().top-top)<95 && (j.el.matches(".architecture-core,.lab-node,.feature,.assistant,.severity-critical")===first.el.matches(".architecture-core,.lab-node,.feature,.assistant,.severity-critical")));
+   const nearby=candidates.filter(j=>Math.abs(j.el.getBoundingClientRect().top-top)<95 && (j.el.matches(".vuln-total,.lab-node,.feature,.assistant,.severity-critical")===first.el.matches(".vuln-total,.lab-node,.feature,.assistant,.severity-critical")));
    const j=nearby[Math.floor(Math.random()*nearby.length)]||first;
    a.queue.splice(a.queue.indexOf(j),1);build(a,j)
   }
