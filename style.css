@@ -211,3 +211,19 @@ h1,h2,h3,.hero-nameplate h1,.welcome-title,.impact-panel .vuln-total strong,.pub
 .impact-panel .vuln-total>b,.impact-panel .severity-grid b,.impact-panel .hero-meta b{letter-spacing:0;line-height:1}
 .publication-title{line-height:1.45}
 @media(max-width:480px){.hero-nameplate h1{font-size:clamp(36px,9.8vw,54px);letter-spacing:.004em}}
+
+/* Navigation sits immediately after the brand; controls occupy the far right. */
+.top{justify-content:flex-start;column-gap:clamp(16px,2.3vw,32px)}
+.top .mark{flex:none}
+.top nav{margin-right:auto;justify-content:flex-start;align-items:center;gap:clamp(14px,2vw,24px)}
+.top .controls-menu{position:relative;display:block;flex:none;margin-left:auto}
+.controls-menu summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;border:1px solid var(--line);background:#151720;color:var(--muted);padding:9px 13px;line-height:1.4;font-size:14px;white-space:nowrap}
+.controls-menu summary::-webkit-details-marker{display:none}
+.controls-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+.controls-menu[open] .controls-chevron{transform:translateY(2px) rotate(225deg)}
+.controls-panel{position:absolute;top:calc(100% + 9px);right:0;min-width:176px;padding:8px;display:grid;gap:6px;border:1px solid #3b3f4a;box-shadow:0 12px 26px #0009;background:#10131a;z-index:100}
+.controls-menu:not([open]) .controls-panel{display:none}
+.controls-panel button{width:100%;justify-content:flex-start;text-align:left;min-height:39px;font-size:14px;padding:9px 12px}
+.controls-panel button:hover{border-color:#ff6b63;color:#f3f2f1}
+@media(max-width:760px){.top{column-gap:12px;row-gap:9px}.top nav{order:3;flex:1 0 100%;margin-right:0;width:100%;gap:18px}.top .controls-menu{margin-left:auto}}
+@media print{.controls-menu{display:none!important}}
