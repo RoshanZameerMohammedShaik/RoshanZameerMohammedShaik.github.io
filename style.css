@@ -291,3 +291,16 @@ body{isolation:isolate;background:#090b10}
 .hero-publications .publication-cta{grid-column:1/-1;justify-self:end;align-self:end;display:inline-flex;align-items:center;gap:5px;border:1px solid #8cebd42f;border-radius:3px;padding:4px 8px;background:#8cebd40a;font-size:11px;line-height:1.3}
 .hero-publications .publication-card:hover .publication-cta,.hero-publications .publication-card:focus-visible .publication-cta{border-color:#8cebd488;background:#8cebd417}
 @media(max-width:430px){.hero-publications .publication-card{min-height:108px;padding:11px 12px}.hero-publications .publication-cta{justify-self:end}}
+
+/* Keep the introductory story and professional philosophy together.
+   The desktop impact panel spans both rows; mobile retains a natural single column. */
+.hero{grid-template-areas:"intro impact" "background impact";grid-template-rows:auto 1fr;align-items:start;column-gap:clamp(24px,3.5vw,48px);row-gap:24px;min-height:0}
+.hero-copy{grid-area:intro}
+.hero .impact-panel{grid-area:impact;align-self:start;justify-self:stretch}
+.hero-background{grid-area:background;align-self:start;margin:0;padding:26px 0 0;border-top:1px solid #ffffff20;min-width:0}
+.hero-background .split{display:block}
+.hero-background h2{font-size:clamp(30px,3.2vw,48px);line-height:1.1;margin:10px 0 16px}
+.hero-background .lead{font-size:clamp(16px,1.35vw,19px);line-height:1.6;max-width:620px;margin:0 0 12px}
+.hero-background .muted{font-size:15px;line-height:1.6;max-width:620px}
+.hero .hero-copy .actions{margin-bottom:0}
+@media(max-width:900px){.hero{grid-template-columns:1fr;grid-template-areas:"intro" "impact" "background";grid-template-rows:auto;row-gap:28px}.hero-background{padding-top:24px}.hero-background h2{font-size:clamp(30px,6vw,44px)}.hero .impact-panel{justify-self:start;width:100%}}
