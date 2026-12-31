@@ -89,3 +89,18 @@
 .role-media .agent-work{border:1px solid #ff9ee0;align-items:center;justify-content:center;background:#ff9ee00c}.role-media .agent-work i{width:35%;height:85%;border:1px dashed #ff9ee0}.role-media .agent-work span{font:10px monospace;color:#ff9ee0}
 @media(max-width:650px){.hero-lab{padding:12px}.portrait-panel{grid-template-columns:105px 1fr;gap:12px}.lab-title{font-size:10px}.lab-node>span{font-size:9px}.lab-feedback{font-size:8px}.lab-footer{font-size:8px}.lab-node{min-height:78px}}
 @media print{.hero-lab{display:none!important}}
+
+/* Standalone portrait, inspired by the reference's editorial composition. */
+.hero{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(30px,6vw,95px)}
+.hero-portrait{margin:0;padding:0;border:0;background:none;box-shadow:none;align-self:center;justify-self:center;width:min(100%,460px)}
+.hero-portrait .portrait-panel{display:block;position:relative;padding:0;border:0;aspect-ratio:1;isolation:isolate}
+.hero-portrait .portrait-panel:before{content:"";position:absolute;inset:-8px -8px 8px 8px;background:#ee4c47;z-index:-1;box-shadow:0 0 40px #ff6b6324}
+.hero-portrait .profile-portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:none;border:none}
+.workflow-section{margin-top:36px;margin-bottom:30px}.workflow-section>h3{font-size:22px}.workflow-map{max-width:900px;margin-top:16px}
+.workflow-map .lab-zone{gap:14px}.workflow-map .lab-node{min-height:100px;padding:16px}
+.workflow-map .lab-node strong{font-size:17px}.workflow-map .lab-node>span{font-size:13px}.workflow-map .lab-node small{font-size:12px}
+.workflow-map .lab-connector{height:36px;font-size:10px}.workflow-map .lab-feedback{font-size:11px}
+#work>.work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:32px}.hero-portrait{width:min(72%,360px);margin:10px 0 20px}.hero-portrait .portrait-panel:before{inset:-5px -5px 5px 5px}}
+@media(max-width:650px){.hero-portrait{width:min(83%,340px)}.workflow-map .lab-node{padding:10px;min-height:90px}.workflow-map .lab-node strong{font-size:14px}.workflow-map .lab-node>span{font-size:11px}#work>.work-grid{grid-template-columns:1fr}}
+@media(min-width:901px){.hero{padding-top:clamp(48px,5vw,70px);padding-bottom:clamp(48px,5vw,70px);min-height:calc(100vh - 69px)}.hero h1{font-size:clamp(66px,7.5vw,105px);margin:18px 0 23px}.hero .intro{margin:17px 0}.hero .actions{margin:20px 0}.hero-meta{margin-top:24px;padding-top:18px}.vuln-metrics{margin-top:17px}}
