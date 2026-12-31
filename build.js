@@ -168,11 +168,17 @@ window.addEventListener("scroll",scheduleScan,{passive:true});
 window.addEventListener("resize",scheduleScan);
 const welcome=document.getElementById("welcome");
 function exitWelcome(){welcome.hidden=true;document.body.classList.remove("welcoming","build-ready")}
+const enter=document.getElementById("enterPortfolio");
+let entered=false;
 function intro(){
+ if(entered)return;entered=true;
+ // Play within the trusted click handler, before waiting or scheduling anything.
+ window.beginPortfolioSound?.();
+ enter.disabled=true;
  if(off){exitWelcome();return}
- // Construct the welcome typography first. Agent cursors start only when the real page builds.
- const duration=2300;
- setTimeout(()=>{if(off){exitWelcome();return}launch();exitWelcome()},duration);
+ welcome.classList.remove("awaiting-entry");
+ welcome.classList.add("igniting");
+ setTimeout(()=>{if(!off)launch();exitWelcome()},2300);
 }
-requestAnimationFrame(intro);
+enter.addEventListener("click",intro);
 })();
