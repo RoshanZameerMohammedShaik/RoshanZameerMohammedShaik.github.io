@@ -64,11 +64,14 @@ let soundEnabled=true,playPending=false;
 try{soundEnabled=localStorage.getItem("portfolio-sound")!=="off"}catch{}
 function soundStatus(){music.setAttribute("aria-pressed",String(soundEnabled));$("music-label").textContent=!soundEnabled?"Sound off":track.paused?"Sound on · tap":"Sound on"}
 async function startSound(){if(!soundEnabled||playPending||!track.paused)return;soundEnabled=true;playPending=true;try{await track.play();if(!soundEnabled)track.pause()}catch{}finally{playPending=false;soundStatus()}}
-music.onclick=()=>{if(soundEnabled&&track.paused&&!playPending){startSound();return}soundEnabled=!soundEnabled;try{localStorage.setItem("portfolio-sound",soundEnabled?"on":"off")}catch{}if(soundEnabled)startSound();else track.pause();soundStatus()};
+music.onclick=()=>{if(soundEnabled&&track.paused&&!playPending){startSound();return}soundEnabled=!soundEnabled;try{localStorage.setItem("portfolio-sound",soundEnabled?"on":"off")}catch{}if(soundEnabled){track.autoplay=true;startSound()}else{track.autoplay=false;track.pause()}soundStatus()};
 function firstInteraction(e){if(e.target?.closest?.("#music"))return;if(soundEnabled)startSound()}
-document.addEventListener("pointerdown",firstInteraction,{passive:true});document.addEventListener("keydown",firstInteraction);
+// iOS grants media activation on touchend/click rather than touch pointerdown.
+for(const event of ["pointerup","touchend","click","keydown"]){
+ document.addEventListener(event,firstInteraction,{capture:true,passive:true});
+}
 track.addEventListener("playing",soundStatus);track.addEventListener("pause",soundStatus);
-soundStatus();if(soundEnabled)startSound();
+soundStatus();if(soundEnabled){track.autoplay=true;startSound()}
 
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");let motionOff=reduced.matches;try{if(localStorage.getItem("rz-motion")==="off")motionOff=true}catch{}function setMotion(){document.body.classList.toggle("reduced",motionOff);$("motion").textContent=motionOff?"Effects off":"Effects on";$("motion").setAttribute("aria-pressed",String(motionOff));$("motionTop").textContent=motionOff?"Animations off":"Animations on";$("motionTop").setAttribute("aria-pressed",String(!motionOff));try{localStorage.setItem("rz-motion",motionOff?"off":"on")}catch{}}setMotion();function toggleMotion(){motionOff=!motionOff;setMotion();if(window.setBuilderMotion)window.setBuilderMotion(motionOff)}$("motion").onclick=toggleMotion;$("motionTop").onclick=toggleMotion;
 $("year").textContent=new Date().getFullYear();$("print").onclick=()=>{const ds=[...document.querySelectorAll("details")];const old=ds.map(d=>d.open);ds.forEach(d=>d.open=true);window.print();ds.forEach((d,i)=>d.open=old[i])};
