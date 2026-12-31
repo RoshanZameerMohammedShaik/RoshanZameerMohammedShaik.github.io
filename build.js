@@ -24,6 +24,7 @@ function displayName(a){return a.name+(a.lane?"/"+a.lane:"")}
 const selector=[".hero .eyebrow",".hero h1",".name-portrait",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".impact-head",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".certs h3",".cert-grid div",".education",".publication-intro",".publication-card",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
 const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg")||el.matches(".architecture-core"));
 const sections=[...document.querySelectorAll("main > section")];
+const heroName=document.querySelector(".hero h1"),heroPortrait=document.querySelector(".name-portrait");
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
 let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false;
 const pace=.48;
@@ -67,7 +68,7 @@ function ignite(el){
 let counterRaf=0;
 function resetImpactCount(){cancelAnimationFrame(counterRaf);counterRaf=0;const n=document.querySelector(".impact-counter");if(n){n.textContent=n.dataset.count;n.classList.remove("counting","count-settled")}}
 function animateImpactCount(el){const n=el.querySelector(".impact-counter");if(!n||off||matchMedia("(prefers-reduced-motion: reduce)").matches)return;resetImpactCount();const target=Number(n.dataset.count),start=performance.now();n.textContent="000";n.classList.add("counting");function tick(now){const t=Math.min(1,(now-start)/950);n.textContent=String(Math.round(target*(1-Math.pow(1-t,2.4)))).padStart(3,"0");if(t<1){counterRaf=requestAnimationFrame(tick)}else{counterRaf=0;n.textContent=String(target);n.classList.remove("counting");n.classList.add("count-settled")}}counterRaf=requestAnimationFrame(tick)}
-function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total}
+function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total;if(el===heroName&&!off&&heroPortrait&&visible(heroPortrait))enqueue(heroPortrait)}
 function owner(el){
  if(el.matches(".name-portrait"))return "MEDIA";
  if(el.matches(".lab-node,.lab-connector,.lab-feedback,.hero-meta span,.vuln-total,.severity-grid > span,.severity-bar,.chips span,.audit-console,.vuln-grid article,.cert-grid div,.education,#skills .card,.feature"))return "SYSTEM";
@@ -139,7 +140,7 @@ function pump(){
    hideTimer=delay(()=>{if(!agents.some(a=>a.busy||a.queue.some(j=>visible(j.el)))){active=false;hud.hidden=true;agents.forEach(a=>a.cursor.style.opacity="0")}},550)
  }
 }
-function enqueue(el){if(off||el.dataset.built==="1"||queued.has(el))return;queued.add(el);queue(agentFor(el),{el,kind:"reveal"})}
+function enqueue(el){if(el===heroPortrait&&heroName&&heroName.dataset.built!=="1")return;if(off||el.dataset.built==="1"||queued.has(el))return;queued.add(el);queue(agentFor(el),{el,kind:"reveal"})}
 function suspend(a){
  const j=a.job;if(!j)return;
  a.timers.forEach(t=>{clearTimeout(t);timers.delete(t)});a.timers.clear();a.frame?.remove();a.frame=null;a.anchor=null;a.job=null;a.busy=false;a.cursor.style.opacity="0";
