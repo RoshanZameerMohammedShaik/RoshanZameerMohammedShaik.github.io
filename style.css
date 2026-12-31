@@ -121,3 +121,5 @@
 @media(max-width:440px){.hero-portrait{grid-template-columns:minmax(0,1fr) minmax(0,.78fr);gap:15px}.portrait-insight h2{font-size:20px}.portrait-insight p{font-size:13px}}
 
 .hero-visual:not(.hero-portrait){width:100%;max-width:540px;justify-self:center}.architecture-core{filter:drop-shadow(0 0 10px #ff6b6320)}
+
+.hero-nameplate{display:flex;align-items:center;gap:clamp(14px,2.25vw,32px)}.hero-nameplate h1{min-width:0;flex:none}.name-portrait{width:clamp(58px,9vw,120px);height:clamp(58px,9vw,120px);object-fit:cover;border-radius:50%;border:2px solid #ad6266;box-shadow:0 0 18px #ff6b6327;flex:none;display:block}.hero-nameplate h1{font-size:clamp(50px,7.2vw,105px)}@media(max-width:480px){.hero-nameplate{gap:10px}.hero-nameplate h1{font-size:clamp(42px,11vw,58px)}.name-portrait{width:60px;height:60px}}
