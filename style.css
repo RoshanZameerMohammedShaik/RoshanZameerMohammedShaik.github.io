@@ -143,3 +143,5 @@
 .reduced #timeline .role::before{transform:scaleY(1);transition:none}
 @media(prefers-reduced-motion:reduce){#timeline .role::before{transform:scaleY(1);transition:none}}
 @media print{#timeline .role::before{display:none}#timeline .role .date{color:#222}}
+
+.hero-visual .deep-architecture{max-height:560px;width:100%;display:block}.network-node{filter:drop-shadow(0 0 2px #ffffff15)}.network-pulse{opacity:.92}.reduced .network-pulse{display:none}@media(prefers-reduced-motion:reduce){.network-pulse{display:none}}
