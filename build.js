@@ -26,7 +26,7 @@ const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".
 const sections=[...document.querySelectorAll("main > section")];
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
 let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false;
-const pace=.64;
+const pace=.48;
 const random=(min,max)=>min+Math.random()*(max-min);
 function delay(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},Math.round(ms*pace));timers.add(t);return t;}
 function place(a,x,y,ms=0){a.anchor=a.job?{dx:x-a.job.el.getBoundingClientRect().left,dy:y-a.job.el.getBoundingClientRect().top}:null;a.cursor.style.transitionDuration=Math.round(ms*pace)+"ms";a.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)"}
@@ -99,7 +99,7 @@ function inspect(a,el,f,kind){
  },1640);
  taskDelay(a,()=>end(a,f),2180);
 }
-function end(a,f){f.classList.add("complete");delay(()=>f.remove(),480);a.busy=false;a.job=null;a.frame=null;a.anchor=null;const tag=a.cursor.querySelector("span");tag.textContent=displayName(a)+" · READY";a.cursor.style.opacity="0";a.readyAfter=performance.now()+random(80,480);pump()}
+function end(a,f){f.classList.add("complete");delay(()=>f.remove(),480);a.busy=false;a.job=null;a.frame=null;a.anchor=null;const tag=a.cursor.querySelector("span");tag.textContent=displayName(a)+" · READY";a.cursor.style.opacity="0";a.readyAfter=performance.now()+random(55,315);pump()}
 function build(a,job){
  if(off)return;const el=job.el;if(!visible(el))return;
  a.job=job;a.busy=true;active=true;hud.hidden=false;a.cursor.style.opacity="1";
@@ -153,7 +153,7 @@ function scan(){
  for(const sec of sections)if(visible(sec)&&!layoutQueued.has(sec)){layoutQueued.add(sec);queue(byName.ARCH,{el:sec,kind:"layout"})}
  targets.filter(visible).forEach(enqueue);scanning=false;pump();
 }
-function launch(){if(off||started)return;started=true;document.body.classList.add("build-running");targets.forEach(el=>el.classList.add("unbuilt"));count.textContent="0 / "+total;const order=[...agents].sort(()=>Math.random()-.5),now=performance.now();order.forEach((a,i)=>{a.readyAfter=now+i*random(48,105)+random(0,90);a.wakeTimer=null;place(a,a.lane==="L"?-20:innerWidth+10,Math.max(80,innerHeight*random(.15,.86)),0)});observer=new IntersectionObserver(()=>scan(),{threshold:0.05});targets.forEach(el=>observer.observe(el));sections.forEach(el=>observer.observe(el));scan()}
+function launch(){if(off||started)return;started=true;document.body.classList.add("build-running");targets.forEach(el=>el.classList.add("unbuilt"));count.textContent="0 / "+total;const order=[...agents].sort(()=>Math.random()-.5),now=performance.now();order.forEach((a,i)=>{a.readyAfter=now+i*random(34,80)+random(0,65);a.wakeTimer=null;place(a,a.lane==="L"?-20:innerWidth+10,Math.max(80,innerHeight*random(.15,.86)),0)});observer=new IntersectionObserver(()=>scan(),{threshold:0.05});targets.forEach(el=>observer.observe(el));sections.forEach(el=>observer.observe(el));scan()}
 function stop(){clearFlameFlight();off=true;active=false;observer?.disconnect();timers.forEach(clearTimeout);timers.clear();targets.forEach(finish);document.body.classList.remove("build-running");container.querySelectorAll(".builder-frame").forEach(e=>e.remove());agents.forEach(a=>{a.busy=false;a.queue=[];a.job=null;a.frame=null;a.anchor=null;a.timers.clear();a.wakeTimer=null;a.readyAfter=0;a.cursor.style.opacity="0"});hud.hidden=true}
 window.setBuilderMotion=(disabled)=>{if(disabled){stop()}else{off=false;started=false;done=0;targets.forEach(e=>{delete e.dataset.built;queued.delete(e);reviewed.delete(e);qaChecked.delete(e)});sections.forEach(e=>layoutQueued.delete(e));launch()}};
 document.getElementById("skipBoot").onclick=stop;
