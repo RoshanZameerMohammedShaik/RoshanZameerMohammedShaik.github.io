@@ -42,3 +42,11 @@
 .build-running .unbuilt.constructing[data-builder="system"]{animation:system-assemble 1.25s steps(9,end) both}
 @keyframes ui-assemble{0%{opacity:.03;clip-path:inset(46% 46% 46% 46%)}100%{opacity:1;clip-path:inset(0)}}
 @keyframes system-assemble{0%{opacity:.08;clip-path:inset(100% 0 0 0)}100%{opacity:1;clip-path:inset(0)}}
+
+/* Hero impact metrics: compact and responsive, severity conveyed by text and color. */
+.vuln-metrics{margin-top:22px;padding:16px 17px 13px;border:1px solid #513135;background:linear-gradient(130deg,#211316,#101219);max-width:610px}
+.vuln-total{display:flex;align-items:center;gap:15px;margin-bottom:14px}.vuln-total>b{font:850 clamp(38px,5vw,63px)/.95 ui-monospace,monospace;color:#ff6b63;letter-spacing:-.07em}.vuln-total strong{display:block;font-size:15px;line-height:1.25}.vuln-total small{display:block;color:#b5adb8;font:12px/1.4 monospace;margin-top:5px}
+.severity-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.severity-grid span{display:grid;border-top:1px solid currentColor;padding-top:5px;font:11px/1.4 monospace;white-space:nowrap}.severity-grid b{font:750 23px/1.2 monospace}.severity-critical{color:#ff4567}.severity-high{color:#ff7864}.severity-medium{color:#f6c66b}.severity-low{color:#76cdb8}
+.severity-bar{display:flex;gap:2px;height:5px;margin-top:12px}.severity-bar i{flex:var(--n);min-width:3px;background:var(--c)}
+@media(max-width:650px){.vuln-metrics{padding:13px}.severity-grid b{font-size:20px}.vuln-total strong{font-size:14px}}
+@media print{.vuln-metrics{background:white;color:black;border-color:#aaa}.vuln-total small{color:#333}.severity-grid span,.vuln-total>b{color:#333}}
