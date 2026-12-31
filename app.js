@@ -18,7 +18,7 @@ const topics=[
 {id:"offensive",name:"Offensive security assessment focus",url:"#work",keys:"vulnerability vulnerabilities vulns hacking exploit idor bola xss cross site scripting authorization authentication broken access control non prod production isolation race condition toctou confused deputy workflow business logic tenant BFLA oauth oidc ssrf token replay session fixation security flaws high critical medium low bugs findings count number how many remediated remediation",facts:["Representative assessment areas include IDOR/BOLA, cross-site scripting, broken access controls, environment isolation, race conditions/TOCTOU, confused deputy, business logic abuse, cross-tenant isolation, BFLA, OAuth/OIDC trust misconfiguration, SSRF, and token replay/session fixation. These are assessment areas, not a claim of individual findings in a particular employer system.","At Amazon, Roshan reports identifying 342 vulnerabilities: 2 critical, 205 high, 91 medium and 44 low, and counting. Individual findings and internal implementation details are not disclosed."]},
 {id:"certs",name:"Certifications",url:"#systems",keys:"cert certification certifications certified certificate credentials qualification aws security specialty solutions architect cloud practitioner ceh ethical hacker",facts:["AWS Certified Security – Specialty (SCS-C03)","AWS Certified Solutions Architect – Associate (SAA-C03)","AWS Certified Cloud Practitioner (CLF-C02)","Certified Ethical Hacker (CEH v11)","Current credential validity should be verified directly with Roshan."]},
 {id:"education",name:"Education",url:"#systems",keys:"education degree college university diploma study bachelor qualification graduate school",facts:["Bachelor’s in Computer Science & Engineering, Sree Vidyanikethan Engineering College (2016–2019).","Diploma in Computer Engineering, Govt. Polytechnic for Minorities (2013–2016)."]},
-{id:"connect",name:"Connect",url:"#home",keys:"contact email phone linkedin github recruiter recruit hiring hire reach connect interview",facts:["Connect with Roshan through the LinkedIn and GitHub links in the portfolio. Private contact details are not provided."]}
+{id:"connect",name:"Connect",url:"#home",keys:"contact email phone linkedin github recruiter recruit hiring hire reach connect interview",facts:["Connect with Roshan through the LinkedIn and GitHub links in the portfolio. The downloadable résumé includes his professional contact information."]}
 ];
 const stopWords=new Set("a an the i you he his my me it is are was were be at in on for to from about of and or do does did how what which when where can could would should tell please more give explain show".split(" "));
 const tokens=t=>t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(w=>w&&!stopWords.has(w));
@@ -62,7 +62,7 @@ $("askform").onsubmit=e=>{e.preventDefault();ask($("question").value)};$("clear-
 const track=$("track"),music=$("music");track.volume=.32;
 let soundEnabled=true,playPending=false;
 try{soundEnabled=localStorage.getItem("portfolio-sound")!=="off"}catch{}
-function soundStatus(){music.setAttribute("aria-pressed",String(soundEnabled));$("music-label").textContent=!soundEnabled?"Sound off":track.paused?"Sound on · tap":"Sound on"}
+function soundStatus(){const hint=$("welcomeAudio");if(hint)hint.hidden=!soundEnabled||!track.paused;music.setAttribute("aria-pressed",String(soundEnabled));$("music-label").textContent=!soundEnabled?"Sound off":track.paused?"Sound on · tap":"Sound on"}
 async function startSound(){if(!soundEnabled||playPending||!track.paused)return;soundEnabled=true;playPending=true;try{await track.play();if(!soundEnabled)track.pause()}catch{}finally{playPending=false;soundStatus()}}
 music.onclick=()=>{if(soundEnabled&&track.paused&&!playPending){startSound();return}soundEnabled=!soundEnabled;try{localStorage.setItem("portfolio-sound",soundEnabled?"on":"off")}catch{}if(soundEnabled){track.autoplay=true;startSound()}else{track.autoplay=false;track.pause()}soundStatus()};
 function firstInteraction(e){if(e.target?.closest?.("#music"))return;if(soundEnabled)startSound()}
@@ -70,11 +70,11 @@ function firstInteraction(e){if(e.target?.closest?.("#music"))return;if(soundEna
 for(const event of ["pointerup","touchend","click","keydown"]){
  document.addEventListener(event,firstInteraction,{capture:true,passive:true});
 }
-track.addEventListener("playing",soundStatus);track.addEventListener("pause",soundStatus);
+$("welcomeAudio").onclick=()=>startSound();track.addEventListener("playing",soundStatus);track.addEventListener("pause",soundStatus);
 soundStatus();if(soundEnabled){track.autoplay=true;startSound()}
 
-const reduced=matchMedia("(prefers-reduced-motion: reduce)");let motionOff=reduced.matches;try{if(localStorage.getItem("rz-motion")==="off")motionOff=true}catch{}function setMotion(){document.body.classList.toggle("reduced",motionOff);$("motion").textContent=motionOff?"Effects off":"Effects on";$("motion").setAttribute("aria-pressed",String(motionOff));$("motionTop").textContent=motionOff?"Animations off":"Animations on";$("motionTop").setAttribute("aria-pressed",String(!motionOff));try{localStorage.setItem("rz-motion",motionOff?"off":"on")}catch{}}setMotion();function toggleMotion(){motionOff=!motionOff;setMotion();if(window.setBuilderMotion)window.setBuilderMotion(motionOff)}$("motion").onclick=toggleMotion;$("motionTop").onclick=toggleMotion;
-$("year").textContent=new Date().getFullYear();$("print").onclick=()=>{const ds=[...document.querySelectorAll("details")];const old=ds.map(d=>d.open);ds.forEach(d=>d.open=true);window.print();ds.forEach((d,i)=>d.open=old[i])};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");let motionOff=reduced.matches;try{if(localStorage.getItem("rz-motion")==="off")motionOff=true}catch{}function setMotion(){document.body.classList.toggle("reduced",motionOff);$("motionTop").textContent=motionOff?"Animations off":"Animations on";$("motionTop").setAttribute("aria-pressed",String(!motionOff));try{localStorage.setItem("rz-motion",motionOff?"off":"on")}catch{}}setMotion();function toggleMotion(){motionOff=!motionOff;setMotion();if(window.setBuilderMotion)window.setBuilderMotion(motionOff)}$("motionTop").onclick=toggleMotion;
+$("year").textContent=new Date().getFullYear();
 
 
 // Extend each career accent from the top to the scroll position without changing layout.
