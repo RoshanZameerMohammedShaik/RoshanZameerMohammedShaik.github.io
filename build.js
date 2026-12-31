@@ -21,7 +21,7 @@ function worker(name,el){return byName[name+lane(el)]||byName[name]}
 function lane(el){const r=el.getBoundingClientRect();return r.left+r.width/2<innerWidth/2?"L":"R"}
 function agentFor(el){const name=owner(el);return byName[name+lane(el)]||byName[name]}
 function displayName(a){return a.name+(a.lane?"/"+a.lane:"")}
-const selector=[".hero .eyebrow",".hero h1",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".hero-visual .visual-head",".architecture-core",".hero-visual .visual-foot",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".workflow-section>h3",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
+const selector=[".hero .eyebrow",".hero h1",".name-portrait",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".hero-visual .visual-head",".architecture-core",".hero-visual .visual-foot",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".workflow-section>h3",".certs h3",".cert-grid div",".education",".assistant",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
 const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg")||el.matches(".architecture-core"));
 const sections=[...document.querySelectorAll("main > section")];
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
@@ -66,7 +66,7 @@ function ignite(el){
 }
 function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total}
 function owner(el){
- if(el.matches(".architecture-core"))return "MEDIA";
+ if(el.matches(".architecture-core,.name-portrait"))return "MEDIA";
  if(el.matches(".lab-node,.lab-connector,.lab-feedback,.hero-meta span,.vuln-total,.severity-grid > span,.severity-bar,.chips span,.audit-console,.vuln-grid article,.cert-grid div,.education,#skills .card,.feature"))return "SYSTEM";
  if(el.matches("a,button,.role,.work-grid .card,.assistant"))return "UI";
  return "CONTENT";
