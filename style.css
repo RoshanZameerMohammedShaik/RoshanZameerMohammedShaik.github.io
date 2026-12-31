@@ -109,3 +109,13 @@
 .build-running .unbuilt.constructing{animation-duration:.90s}
 .build-running .unbuilt.constructing[data-builder="content"],.build-running .unbuilt.constructing[data-builder="ui"],.build-running .unbuilt.constructing[data-builder="system"]{animation-duration:.86s}
 .builder-frame{transition:clip-path .47s ease-out,opacity .46s}.builder-frame .agent-work{transition:opacity .21s}.role-content .agent-work i{transition-duration:.44s}.role-ui .agent-work i{transition-duration:.50s}
+
+/* Editorial portrait with an independent security insight, no identity card. */
+.hero-portrait{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:center;gap:24px;width:100%;max-width:500px}
+.hero-portrait .portrait-panel{width:100%;max-width:310px;justify-self:start}
+.portrait-insight{padding:0;align-self:end;padding-bottom:10px;max-width:220px}
+.portrait-insight h2{font-size:clamp(23px,2.3vw,32px);line-height:1.12;letter-spacing:-.04em;margin:0 0 12px}
+.portrait-insight p{font-size:15px;line-height:1.6;color:#bfc3ca}
+@media(max-width:1000px) and (min-width:901px){.hero-portrait{gap:16px}.portrait-insight h2{font-size:23px}.portrait-insight p{font-size:14px}}
+@media(max-width:900px){.hero-portrait{width:min(100%,550px);gap:22px;margin:8px auto 20px}.portrait-insight h2{font-size:clamp(24px,4vw,32px)}}
+@media(max-width:440px){.hero-portrait{grid-template-columns:minmax(0,1fr) minmax(0,.78fr);gap:15px}.portrait-insight h2{font-size:20px}.portrait-insight p{font-size:13px}}
