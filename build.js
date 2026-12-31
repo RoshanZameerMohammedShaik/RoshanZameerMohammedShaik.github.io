@@ -22,17 +22,24 @@ function lane(el){const r=el.getBoundingClientRect();return r.left+r.width/2<inn
 function agentFor(el){const name=owner(el);return byName[name+lane(el)]||byName[name]}
 function displayName(a){return a.name+(a.lane?"/"+a.lane:"")}
 const selector=[".hero .eyebrow",".hero h1",".name-portrait",".hero-role",".hero .intro",".hero .actions a",".hero-meta span",".vuln-total",".severity-grid > span",".severity-bar",".lab-header",".impact-head",".lab-title",".lab-node",".lab-connector",".lab-feedback",".lab-footer",".section-kicker","section:not(.hero) h2",".split .lead",".split .muted",".chips span",".role",".feature",".work-grid .card",".offensive h3",".offensive p.muted",".vuln-grid article",".audit-console",".certs h3",".cert-grid div",".education",".publication-intro",".publication-card",".contact .muted",".contact .actions a",".contact .actions button"].join(",");
-const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg")||el.matches(".architecture-core"));
+const primaryTargets=[...document.querySelectorAll(selector)].filter(el=>!el.closest(".hero-visual svg")||el.matches(".architecture-core"));
+const protectedText=".publication-card,.vuln-total,.severity-grid,.hero-meta,.hero-role,.section-kicker,.hero .eyebrow,.chips,.audit-console";
+const copyTargets=[...document.querySelectorAll("main h3,main h4,main p,main li,main .role .date,main .role .job strong,main .role .job small,main .card .label,main .feature .label,main .cert-grid strong,main .cert-grid span,main .education b,main .education span")].filter(el=>!el.closest(protectedText)&&!primaryTargets.includes(el)&&el.textContent.trim());
+const targets=[...new Set([...primaryTargets,...copyTargets])];
+const targetSet=new Set(targets);
+const textTargets=new Set([...copyTargets,...primaryTargets.filter(el=>el.matches("h1,h2,h3,p,.hero-role,.intro,.lead,.section-kicker,.eyebrow"))]);
+for(const el of textTargets)el.classList.add("text-construction");
+function parentReady(el){for(let p=el.parentElement;p;p=p.parentElement){if(targetSet.has(p)&&p.dataset.built!=="1")return false}return true}
 const sections=[...document.querySelectorAll("main > section")];
 const heroName=document.querySelector(".hero h1"),heroPortrait=document.querySelector(".name-portrait");
 const timers=new Set(),queued=new WeakSet(),layoutQueued=new WeakSet(),reviewed=new WeakSet(),qaChecked=new WeakSet();
-let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false;
+let total=targets.length,done=0,off=motionOff,started=false,observer,active=false,hideTimer=null,scrollRaf=0,scanning=false,upward=false,lastScroll=window.scrollY;
 const pace=.48;
 const random=(min,max)=>min+Math.random()*(max-min);
 function delay(fn,ms){const t=setTimeout(()=>{timers.delete(t);fn()},Math.round(ms*pace));timers.add(t);return t;}
 function place(a,x,y,ms=0){a.anchor=a.job?{dx:x-a.job.el.getBoundingClientRect().left,dy:y-a.job.el.getBoundingClientRect().top}:null;a.cursor.style.transitionDuration=Math.round(ms*pace)+"ms";a.cursor.style.transform="translate3d("+x+"px,"+y+"px,0)"}
 function taskDelay(a,fn,ms){const t=delay(()=>{a.timers.delete(t);fn()},ms);a.timers.add(t);return t}
-function visible(el){const r=el.getBoundingClientRect();return r.bottom>70&&r.top<innerHeight-12&&r.width>0&&r.height>0}
+function visible(el){const r=el.getBoundingClientRect();const header=document.querySelector(".top")?.getBoundingClientRect().bottom||70;return r.bottom>header+1&&r.top<innerHeight-12&&r.width>0&&r.height>0&&el.isConnected}
 function points(r){const x=Math.max(6,Math.min(innerWidth-45,r.left+5)),y=Math.max(75,Math.min(innerHeight-26,r.top+4)),right=Math.max(x+3,Math.min(innerWidth-8,r.right-4)),bottom=Math.max(y+3,Math.min(innerHeight-14,r.bottom-4));return{x,y,right,bottom}}
 function moveCorner(a,el,which,ms){const p=points(el.getBoundingClientRect());place(a,which.includes("right")?p.right:p.x,which.includes("bottom")?p.bottom:p.y,ms)}
 function phase(a,stage,frame,kind){a.cursor.querySelector("span").textContent=displayName(a)+" · "+stage;frame.querySelector(".frame-stage").textContent=stage;label.textContent=a.name+" / "+stage+" "+kind}
@@ -68,9 +75,10 @@ function ignite(el){
 let counterRaf=0;
 function resetImpactCount(){cancelAnimationFrame(counterRaf);counterRaf=0;const n=document.querySelector(".impact-counter");if(n){n.textContent=n.dataset.count;n.classList.remove("counting","count-settled")}}
 function animateImpactCount(el){const n=el.querySelector(".impact-counter");if(!n||off||matchMedia("(prefers-reduced-motion: reduce)").matches)return;resetImpactCount();const target=Number(n.dataset.count),start=performance.now();n.textContent="000";n.classList.add("counting");function tick(now){const t=Math.min(1,(now-start)/950);n.textContent=String(Math.round(target*(1-Math.pow(1-t,2.4)))).padStart(3,"0");if(t<1){counterRaf=requestAnimationFrame(tick)}else{counterRaf=0;n.textContent=String(target);n.classList.remove("counting");n.classList.add("count-settled")}}counterRaf=requestAnimationFrame(tick)}
-function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total;if(el===heroName&&!off&&heroPortrait&&visible(heroPortrait))enqueue(heroPortrait)}
+function finish(el){if(el.dataset.built==="1")return;el.dataset.built="1";el.classList.remove("unbuilt","constructing");el.removeAttribute("data-builder");done++;count.textContent=done+" / "+total;if(el===heroName&&!off&&!upward&&heroPortrait&&visible(heroPortrait))enqueue(heroPortrait);if(!off&&!upward&&started&&!scanning)requestAnimationFrame(scan)}
 function owner(el){
  if(el.matches(".name-portrait"))return "MEDIA";
+ if(textTargets.has(el))return "CONTENT";
  if(el.matches(".lab-node,.lab-connector,.lab-feedback,.hero-meta span,.vuln-total,.severity-grid > span,.severity-bar,.chips span,.audit-console,.vuln-grid article,.cert-grid div,.education,#skills .card,.feature"))return "SYSTEM";
  if(el.matches("a,button,.role,.work-grid .card,.assistant"))return "UI";
  return "CONTENT";
@@ -136,18 +144,18 @@ function inspect(a,el,f,kind){
 }
 function end(a,f){f.classList.add("complete");delay(()=>f.remove(),480);a.busy=false;a.job=null;a.frame=null;a.anchor=null;const tag=a.cursor.querySelector("span");tag.textContent=displayName(a)+" · READY";a.cursor.style.opacity="0";a.readyAfter=performance.now()+random(55,315);pump()}
 function build(a,job){
- if(off)return;const el=job.el;if(!visible(el))return;
+ if(off||upward)return;const el=job.el;if(!visible(el))return;
  a.job=job;a.busy=true;active=true;hud.hidden=false;a.cursor.style.opacity="1";
  const kind=job.kind==="layout"?"section layout":el.matches(".architecture-core")?"architecture":el.matches(".lab-node")?"pipeline module":el.matches("h1,h2,h3")?"heading":el.matches("a,button")?"control":el.matches(".role")?"career record":el.matches("p,.intro")?"copy":"component";
  const f=frameFor(a,el,kind);
  if(job.kind==="reveal")reveal(a,el,f,kind);else inspect(a,el,f,kind);
 }
 function pump(){
- if(off||scanning)return;
+ if(off||scanning||upward)return;
  for(const a of agents){
   if(a.busy)continue;
   a.queue=a.queue.filter(j=>j.kind!=="reveal"||j.el.dataset.built!=="1");
-  const candidates=a.queue.filter(j=>visible(j.el)).sort((u,v)=>{
+  const candidates=a.queue.filter(j=>visible(j.el)&&parentReady(j.el)).sort((u,v)=>{
     const ur=u.el.getBoundingClientRect(),vr=v.el.getBoundingClientRect();
     // For system modules, construct the large panel before small metadata chips.
     const priority=j=>j.el.matches(".vuln-total,.lab-node,.feature,.assistant,.severity-critical")?0:1;
@@ -171,30 +179,39 @@ function pump(){
    hideTimer=delay(()=>{if(!agents.some(a=>a.busy||a.queue.some(j=>visible(j.el)))){active=false;hud.hidden=true;agents.forEach(a=>a.cursor.style.opacity="0")}},550)
  }
 }
-function enqueue(el){if(el===heroPortrait&&heroName&&heroName.dataset.built!=="1")return;if(off||el.dataset.built==="1"||queued.has(el))return;queued.add(el);queue(agentFor(el),{el,kind:"reveal"})}
-function suspend(a){
+function enqueue(el){if(upward||!parentReady(el))return;if(el===heroPortrait&&heroName&&heroName.dataset.built!=="1")return;if(off||el.dataset.built==="1"||queued.has(el))return;queued.add(el);queue(agentFor(el),{el,kind:"reveal"})}
+function suspend(a,settle=false){
  const j=a.job;if(!j)return;clearPublicationPreview(a);
  a.timers.forEach(t=>{clearTimeout(t);timers.delete(t)});a.timers.clear();a.frame?.remove();a.frame=null;a.anchor=null;a.job=null;a.busy=false;a.cursor.style.opacity="0";
- if(j.kind==="reveal"&&j.el.dataset.built!=="1"){if(j.el.matches(".vuln-total"))resetImpactCount();j.el.classList.remove("constructing");j.el.removeAttribute("data-builder");queued.delete(j.el)}
- else if(j.kind!=="reveal"){a.queue.push(j)}
+ if(j.kind==="reveal"&&j.el.dataset.built!=="1"){if(j.el.matches(".vuln-total"))resetImpactCount();if(settle)finish(j.el);else{j.el.classList.remove("constructing");j.el.removeAttribute("data-builder");queued.delete(j.el)}}
+ // Inspection that was interrupted is not replayed. It already appeared in this visit.
 }
 function scan(){
  if(off||scanning)return;scanning=true;
+ // Any reverse scroll instantly reveals unbuilt visible content, without starting agents.
+ if(upward){
+  for(const a of agents){suspend(a,true);a.queue=[];a.cursor.style.opacity="0"}
+  targets.filter(visible).forEach(finish);sections.filter(visible).forEach(sec=>layoutQueued.add(sec));
+  targets.forEach(el=>{if(el.getBoundingClientRect().bottom<=70)finish(el);queued.delete(el)});
+  hud.hidden=true;active=false;scanning=false;return;
+ }
+ // Content passed by a fast scroll is finalized rather than built outside the viewport.
+ targets.forEach(el=>{const r=el.getBoundingClientRect();if(r.height>0&&r.bottom<=70)finish(el)});
  for(const a of agents){
   if(!a.job)continue;
-  if(!visible(a.job.el)){suspend(a);continue}
+  if(!visible(a.job.el)){suspend(a,true);continue}
   if(a.frame){positionFrame(a.frame,a.job.el);if(a.anchor){const r=a.job.el.getBoundingClientRect();a.cursor.style.transitionDuration="0ms";a.cursor.style.transform="translate3d("+Math.max(6,Math.min(innerWidth-45,r.left+a.anchor.dx))+"px,"+Math.max(75,Math.min(innerHeight-26,r.top+a.anchor.dy))+"px,0)"}}
  }
- for(const sec of sections)if(visible(sec)&&!layoutQueued.has(sec)){layoutQueued.add(sec);queue(byName.ARCH,{el:sec,kind:"layout"})}
- targets.filter(visible).forEach(enqueue);scanning=false;pump();
+ for(const sec of sections)if(visible(sec)&&!layoutQueued.has(sec)&&targets.some(el=>sec.contains(el)&&el.dataset.built!=="1")){layoutQueued.add(sec);queue(byName.ARCH,{el:sec,kind:"layout"})}
+ targets.filter(el=>visible(el)&&parentReady(el)).forEach(enqueue);scanning=false;pump();
 }
-function launch(fromWelcome=false){if(off||started)return;started=true;document.body.classList.add("build-running");targets.forEach(el=>el.classList.add("unbuilt"));count.textContent="0 / "+total;const order=[...agents].sort(()=>Math.random()-.5),now=performance.now();order.forEach((a,i)=>{a.readyAfter=now+i*random(34,80)+random(0,65);a.wakeTimer=null;if(!fromWelcome)place(a,a.lane==="L"?-20:innerWidth+10,Math.max(80,innerHeight*random(.15,.86)),0);else a.cursor.style.opacity="1"});observer=new IntersectionObserver(()=>scan(),{threshold:0.05});targets.forEach(el=>observer.observe(el));sections.forEach(el=>observer.observe(el));scan()}
+function launch(fromWelcome=false){if(off||started)return;started=true;document.body.classList.add("build-running");targets.forEach(el=>{if(el.dataset.built!=="1")el.classList.add("unbuilt")});count.textContent=done+" / "+total;const order=[...agents].sort(()=>Math.random()-.5),now=performance.now();order.forEach((a,i)=>{a.readyAfter=now+i*random(34,80)+random(0,65);a.wakeTimer=null;if(!fromWelcome)place(a,a.lane==="L"?-20:innerWidth+10,Math.max(80,innerHeight*random(.15,.86)),0);else a.cursor.style.opacity="1"});observer=new IntersectionObserver(()=>scan(),{threshold:0.05});targets.forEach(el=>observer.observe(el));sections.forEach(el=>observer.observe(el));scan()}
 function stop(){resetImpactCount();clearFlameFlight();off=true;active=false;observer?.disconnect();timers.forEach(clearTimeout);timers.clear();targets.forEach(finish);document.body.classList.remove("build-running");container.querySelectorAll(".builder-frame").forEach(e=>e.remove());agents.forEach(a=>{clearPublicationPreview(a);a.busy=false;a.queue=[];a.job=null;a.frame=null;a.anchor=null;a.timers.clear();a.wakeTimer=null;a.readyAfter=0;a.cursor.style.opacity="0"});hud.hidden=true}
-window.setBuilderMotion=(disabled)=>{if(disabled){stop()}else{off=false;started=false;done=0;targets.forEach(e=>{delete e.dataset.built;queued.delete(e);reviewed.delete(e);qaChecked.delete(e)});sections.forEach(e=>layoutQueued.delete(e));launch()}};
+window.setBuilderMotion=(disabled)=>{if(disabled){stop()}else{off=false;started=false;done=targets.filter(e=>e.dataset.built==="1").length;upward=false;lastScroll=window.scrollY;launch()}};
 document.getElementById("skipBoot").onclick=stop;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&active)stop()});
 function scheduleScan(){if(flameFlight)clearFlameFlight();if(off||!started||scrollRaf)return;scrollRaf=requestAnimationFrame(()=>{scrollRaf=0;scan()})}
-window.addEventListener("scroll",scheduleScan,{passive:true});
+window.addEventListener("scroll",()=>{const y=window.scrollY;if(y<lastScroll-1)upward=true;else if(y>lastScroll+1)upward=false;lastScroll=y;scheduleScan()},{passive:true});
 window.addEventListener("resize",scheduleScan);
 const welcome=document.getElementById("welcome");
 function exitWelcome(){welcome.hidden=true;document.body.classList.remove("welcoming","build-ready")}
@@ -206,6 +223,7 @@ function intro(){
  window.beginPortfolioSound?.();
  enter.disabled=true;
  if(off){exitWelcome();return}
+ lastScroll=window.scrollY;upward=false;
  welcome.classList.remove("awaiting-entry");
  welcome.classList.add("igniting");
  setTimeout(()=>{if(!off)launch();exitWelcome()},2300);
